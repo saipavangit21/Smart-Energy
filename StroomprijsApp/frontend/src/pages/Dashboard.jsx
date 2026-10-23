@@ -1210,7 +1210,7 @@ const changeSupplier     = async s => { setSupplier(s); try { await updatePrefer
               </div>
             ) : chartData.length === 0 ? (
               <div style={{ textAlign: "center", padding: "40px 20px", color: "#556" }}>
-                {tab === "tomorrow" ? <><div style={{ fontSize: 28, marginBottom: 10 }}>⏰</div><div style={{ fontSize: 14, color: "#778", marginBottom: 6 }}>Tomorrow's prices not yet published</div><div style={{ fontSize: 12, color: "#445" }}>EPEX Spot publishes at <strong style={{ color: C.teal }}>13:00 CET</strong> daily</div></> : TC.noData}
+                {tab === "tomorrow" ? <><div style={{ fontSize: 28, marginBottom: 10 }}>⏰</div><div style={{ fontSize: 14, color: "#778", marginBottom: 6 }}>Tomorrow's prices not yet published</div><div style={{ fontSize: 12, color: "#445" }}>EPEX Spot is nominally scheduled for 13:00 CET, but usually lands by <strong style={{ color: C.teal }}>14:30 CET</strong> — check back shortly</div></> : TC.noData}
               </div>
             ) : (
               <>

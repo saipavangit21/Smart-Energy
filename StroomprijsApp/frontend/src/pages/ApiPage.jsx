@@ -205,7 +205,7 @@ print(data["current"]["price_eur_mwh"])`}</Code>
           <Endpoint
             method="GET"
             path="/api/prices/today"
-            desc="Returns all 24 hourly prices for today (and tomorrow if available after 13:00 CET). Includes stats."
+            desc="Returns all 24 hourly prices for today (and tomorrow, once EPEX Spot publishes — nominally 13:00 CET, but routinely closer to 14:30 CET in practice). Includes stats."
             response={`{
   "success": true,
   "source": "Energy-Charts",

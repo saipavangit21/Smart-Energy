@@ -544,7 +544,7 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
                   desc:L.toolPlannerDesc||"Tell us your battery %, charger speed, and when you need to leave — we find the exact cheapest window on today's EPEX schedule so you never overpay for your EV charge again.",
                   cta:L.toolPlannerCta||"Plan my next charge →",  onClick:onGetStarted},
                 {icon:"🔔",title:L.toolAlertsTitle||"Smart Alerts", badge:"Free",   badgeCol:"#0EA5E9",  accent:"#0EA5E9",  delay:0.2,
-                  desc:L.toolAlertsDesc||"Every morning at 13:00 CET we check tomorrow's EPEX forecast and send you a heads-up when prices dip below your threshold — so you can time your EV, heat pump, or washing machine.",
+                  desc:L.toolAlertsDesc||"Every hour, we check for tomorrow's EPEX forecast as soon as it's published and send you a heads-up when prices dip below your threshold — so you can time your EV, heat pump, or washing machine.",
                   cta:L.toolAlertsCta||"Set up alerts →",          onClick:onGetStarted},
                 {icon:"📊",title:L.toolCompareTitle||"Smart Compare",badge:"7 plans",badgeCol:C.amber,   accent:C.amber,    delay:0.3,
                   desc:L.toolCompareDesc||"Compare all 7 Belgian electricity and gas suppliers side by side. Enter your consumption and see your real annual cost in 30 seconds — before you switch.",
