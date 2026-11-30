@@ -135,77 +135,6 @@ function JourneyStrip({ C, L }) {
   );
 }
 
-// Compact auto-rotating teaser: one live data source, four audiences.
-// Sits between the hero and the self-select picker cards below it — a short
-// narrative hook, not a forced walkthrough, so visitors still land on the
-// picker fast rather than scrolling through all four topics.
-function NarrativeTeaser({ C, isDark, onNavigate }) {
-  const frames = [
-    { emoji: "⚡", color: C.primary, title: "Live electricity prices",
-      body: "EPEX Spot updated every 15 minutes — see the cheapest hour before you switch anything on.",
-      cta: null },
-    { emoji: "🔋", color: "#3B82F6", title: "Cheaper EV charging",
-      body: "Find today's cheapest charging window — save up to 90% versus peak-hour rates.",
-      cta: () => onNavigate?.("/ev-charging-belgium") },
-    { emoji: "🚗", color: "#2563EB", title: "Fleet management",
-      body: "CIR 92-aligned EV reimbursements for company fleets — audit-ready, based on real EPEX prices.",
-      cta: () => onNavigate?.("/business") },
-    { emoji: "📡", color: "#D97706", title: "Build on our data",
-      body: "Free public REST API, no key required — already powering Home Assistant integrations.",
-      cta: () => onNavigate?.("/api-docs") },
-  ];
-  const [idx, setIdx]       = useState(0);
-  const [fading, setFading] = useState(false);
-  const timerRef = useRef(null);
-
-  const goTo = (next) => {
-    setFading(true);
-    setTimeout(() => { setIdx(next); setFading(false); }, 220);
-  };
-  useEffect(() => {
-    timerRef.current = setInterval(() => goTo((idx + 1) % frames.length), 4000);
-    return () => clearInterval(timerRef.current);
-  }, [idx]);
-
-  const f = frames[idx];
-  return (
-    <div style={{ maxWidth: 760, margin: "0 auto 8px", padding: "0 24px" }}>
-      <div
-        onClick={f.cta || undefined}
-        style={{
-          display: "flex", alignItems: "center", gap: 18,
-          background: isDark ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.85)",
-          border: `1px solid ${f.color}40`, borderRadius: 18, padding: "18px 24px",
-          cursor: f.cta ? "pointer" : "default",
-          opacity: fading ? 0 : 1, transition: "opacity 0.22s ease, border-color 0.3s ease",
-          backdropFilter: "blur(8px)",
-        }}
-      >
-        <div style={{ fontSize: 30, flexShrink: 0 }}>{f.emoji}</div>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 14, fontWeight: 800, color: "#fff", marginBottom: 2 }}>{f.title}</div>
-          <div style={{ fontSize: 12.5, color: "rgba(255,255,255,0.7)", lineHeight: 1.5 }}>{f.body}</div>
-        </div>
-        {f.cta && <div style={{ fontSize: 18, color: f.color, flexShrink: 0 }}>›</div>}
-      </div>
-      <div style={{ display: "flex", gap: 6, justifyContent: "center", marginTop: 12 }}>
-        {frames.map((fr, i) => (
-          <button
-            key={i}
-            onClick={() => goTo(i)}
-            aria-label={`Show ${fr.title}`}
-            style={{
-              width: i === idx ? 20 : 6, height: 6, borderRadius: 4, border: "none",
-              background: i === idx ? fr.color : "rgba(255,255,255,0.3)",
-              cursor: "pointer", transition: "all 0.3s ease", padding: 0,
-            }}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
 /* ═══════════════════════════════════════════════════════════════ */
 export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate }) {
   const { tSection, lang } = useLanguage();
@@ -259,6 +188,40 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
   const [gasCurrent,   setGasCurrent]   = useState(null);
   const toolsRef  = useRef(null);
   const evApiRef  = useRef(null);
+
+  /* Hero scene rotation: the headline/badge/tagline area and the background
+     blobs both change per scene — electricity, EV, fleet, API — rather than
+     a small inline card. The live-price block below stays put (it's the
+     real-data anchor regardless of which scene is showing). */
+  const heroScenes = [
+    { key: "elec", badge: L.heroBadgeLive||"🇧🇪 Belgium · Live electricity prices · updated every 15 min", accent: "#FCD34D", blob: "rgba(234,179,8,0.10)",
+      headline: L.heroNew||"Belgian electricity prices swing up to 10× within the same day.",
+      tagline: L.heroTagline||"SmartPrice shows you the cheapest hour to charge, run your dishwasher, or heat your home.",
+      sub: L.heroSubNew||"Free for households, EV drivers, and fleet managers. No account needed.", path: null },
+    { key: "ev", badge: "🔋 For EV drivers", accent: "#60A5FA", blob: "rgba(59,130,246,0.14)",
+      headline: "Charge your EV for a fraction of the peak price.",
+      tagline: "Find today's cheapest charging window in seconds.",
+      sub: "Save up to 90% versus peak-hour rates — no app, no account.", path: "/ev-charging-belgium" },
+    { key: "fleet", badge: "🚗 For fleet managers", accent: "#93C5FD", blob: "rgba(37,99,235,0.14)",
+      headline: "Stop overpaying on company EV reimbursements.",
+      tagline: "CIR 92-aligned, audit-ready, based on real EPEX prices.",
+      sub: "See your fleet's overpayment versus the flat CREG rate.", path: "/business" },
+    { key: "api", badge: "📡 For developers", accent: "#FBBF24", blob: "rgba(217,119,6,0.14)",
+      headline: "Build on live Belgian electricity prices.",
+      tagline: "Free public REST API — no key required.",
+      sub: "Already powering Home Assistant integrations across Belgium.", path: "/api-docs" },
+  ];
+  const [heroIdx, setHeroIdx]       = useState(0);
+  const [heroFading, setHeroFading] = useState(false);
+  const heroGoTo = (next) => {
+    setHeroFading(true);
+    setTimeout(() => { setHeroIdx(next); setHeroFading(false); }, 260);
+  };
+  useEffect(() => {
+    const t = setInterval(() => heroGoTo((heroIdx + 1) % heroScenes.length), 5000);
+    return () => clearInterval(t);
+  }, [heroIdx]);
+  const scene = heroScenes[heroIdx];
 
   /* scroll reveal */
   useScrollReveal();
@@ -431,30 +394,51 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
       {/* ── HERO — full viewport, animated gradient ───────────────── */}
       <div className="sp-hero" style={{minHeight:"100vh",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",textAlign:"center",padding:"120px 24px 80px",position:"relative",overflow:"hidden"}}>
 
-        {/* Decorative floating circles */}
-        <div className="sp-blob sp-blob-1" />
-        <div className="sp-blob sp-blob-2" />
-        <div className="sp-blob sp-blob-3" />
+        {/* Decorative floating circles — tinted to match the active scene */}
+        <div className="sp-blob sp-blob-1" style={{ background: scene.blob }} />
+        <div className="sp-blob sp-blob-2" style={{ background: scene.blob }} />
+        <div className="sp-blob sp-blob-3" style={{ background: scene.blob }} />
 
-        {/* Badge */}
-        <div className="sp-animate sp-hero-badge" style={{display:"inline-flex",alignItems:"center",gap:8,background:"rgba(255,255,255,0.15)",border:"1px solid rgba(255,255,255,0.3)",borderRadius:30,padding:"6px 20px",marginBottom:28,fontSize:13,fontWeight:700,color:"#fff",backdropFilter:"blur(8px)"}}>
-          {L.heroBadgeLive||"🇧🇪 Belgium · Live electricity prices · updated every hour"}
+        {/* Rotating scene: electricity -> EV -> fleet -> API. Whole block
+            (badge/headline/tagline/sub) fades together on each change. */}
+        <div
+          onClick={scene.path ? () => onNavigate?.(scene.path) : undefined}
+          style={{ opacity: heroFading ? 0 : 1, transition: "opacity 0.26s ease", cursor: scene.path ? "pointer" : "default" }}
+        >
+          {/* Badge */}
+          <div className="sp-animate sp-hero-badge" style={{display:"inline-flex",alignItems:"center",gap:8,background:"rgba(255,255,255,0.15)",border:"1px solid rgba(255,255,255,0.3)",borderRadius:30,padding:"6px 20px",marginBottom:28,fontSize:13,fontWeight:700,color:"#fff",backdropFilter:"blur(8px)"}}>
+            {scene.badge}
+          </div>
+
+          {/* Headline */}
+          <h1 className="sp-animate sp-delay-1" style={{fontSize:"clamp(36px,6vw,78px)",fontWeight:900,lineHeight:1.08,margin:"0 auto 24px",maxWidth:860,letterSpacing:"-2.5px",color:"#fff",textShadow:"0 2px 40px rgba(0,0,0,0.15)"}}>
+            <span style={{color:scene.accent}}>{scene.headline}</span>
+          </h1>
+
+          {/* Tagline */}
+          <div className="sp-animate sp-delay-2 sp-hero-tagline" style={{fontSize:"clamp(17px,2.1vw,24px)",fontWeight:700,color:"rgba(255,255,255,0.95)",marginBottom:16,letterSpacing:"-0.3px"}}>
+            {scene.tagline}
+          </div>
+
+          {/* Subtitle */}
+          <p className="sp-animate sp-delay-2 sp-hero-subtitle" style={{fontSize:"clamp(14px,1.7vw,17px)",color:"rgba(255,255,255,0.65)",maxWidth:500,margin:"0 auto 24px",lineHeight:1.75,fontWeight:400}}>
+            {scene.sub}
+          </p>
         </div>
 
-        {/* Headline */}
-        <h1 className="sp-animate sp-delay-1" style={{fontSize:"clamp(36px,6vw,78px)",fontWeight:900,lineHeight:1.08,margin:"0 auto 24px",maxWidth:860,letterSpacing:"-2.5px",color:"#fff",textShadow:"0 2px 40px rgba(0,0,0,0.15)"}}>
-          <span style={{color:"#FCD34D"}}>{L.heroNew||"Belgian electricity prices swing up to 10× within the same day."}</span>
-        </h1>
-
-        {/* Tagline */}
-        <div className="sp-animate sp-delay-2 sp-hero-tagline" style={{fontSize:"clamp(17px,2.1vw,24px)",fontWeight:700,color:"rgba(255,255,255,0.95)",marginBottom:16,letterSpacing:"-0.3px"}}>
-          {L.heroTagline||"SmartPrice shows you the cheapest hour to charge, run your dishwasher, or heat your home."}
+        {/* Scene dots */}
+        <div style={{ display: "flex", gap: 7, justifyContent: "center", marginBottom: 32 }}>
+          {heroScenes.map((s, i) => (
+            <button
+              key={s.key}
+              onClick={() => heroGoTo(i)}
+              aria-label={`Show ${s.key} scene`}
+              style={{ width: i === heroIdx ? 22 : 7, height: 7, borderRadius: 4, border: "none",
+                background: i === heroIdx ? s.accent : "rgba(255,255,255,0.35)",
+                cursor: "pointer", transition: "all 0.3s ease", padding: 0 }}
+            />
+          ))}
         </div>
-
-        {/* Subtitle */}
-        <p className="sp-animate sp-delay-2 sp-hero-subtitle" style={{fontSize:"clamp(14px,1.7vw,17px)",color:"rgba(255,255,255,0.65)",maxWidth:500,margin:"0 auto 40px",lineHeight:1.75,fontWeight:400}}>
-          {L.heroSubNew||"Free for households, EV drivers, and fleet managers. No account needed."}
-        </p>
 
         {/* Live price display */}
         {currentMwh!=null && (
@@ -490,11 +474,6 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
             {cheapNow ? (L.cheapestNowBadge||"⚡ Cheapest window RIGHT NOW — plug in") : (L.cheapestSoonBadge||"⚡ Cheapest window in {x}").replace("{x}", minsUntilCheap<60?`${minsUntilCheap} min`:`${Math.floor(minsUntilCheap/60)}h ${minsUntilCheap%60}m`)}
           </div>
         )}
-
-        {/* One data source, four audiences — short teaser before the picker below */}
-        <div className="sp-animate sp-delay-3" style={{ marginTop: 8, marginBottom: 28 }}>
-          <NarrativeTeaser C={C} isDark={isDark} onNavigate={onNavigate} />
-        </div>
 
         {/* Scroll indicator */}
         <div className="sp-scroll-indicator" onClick={()=>document.getElementById("sp-products")?.scrollIntoView({behavior:"smooth"})}>
@@ -869,12 +848,14 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
           100% { background-position: 0% 50%; }
         }
 
-        /* Floating blob decorations */
+        /* Floating blob decorations — background is overridden inline per
+           hero scene; this transition makes that color change smooth */
         .sp-blob {
           position: absolute;
           border-radius: 50%;
           background: rgba(59,130,246,0.07);
           pointer-events: none;
+          transition: background 1.2s ease;
         }
         .sp-blob-1 {
           width: 600px; height: 600px;
