@@ -138,7 +138,7 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
      a small inline card. The live-price block below stays put (it's the
      real-data anchor regardless of which scene is showing). */
   const heroScenes = [
-    { key: "home", pill: L.pillHome||"Home", path: "/",
+    { key: "home", pill: L.pillHome||"Home", path: "/", action: "auth",
       headline: L.slide0Headline||"Use energy when it costs ", accentWord: L.slide0Accent||"less.",
       intro: L.slide0Intro||"See the cheapest hours, plan your EV charge, and understand what the changing electricity market means for your home.",
       cta: L.slide0Cta||"See today's prices" },
@@ -170,6 +170,7 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
     return () => clearInterval(t);
   }, [heroIdx]);
   const scene = heroScenes[heroIdx];
+  const goToSceneTarget = (s) => s.action === "auth" ? onGetStarted?.() : onNavigate?.(s.path);
 
   /* Real hourly bars for the price-preview card — today's prices, one per
      2h, scaled to today's own min/max (not fake sample data). */
@@ -369,8 +370,8 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
             </div>
 
             <div
-              onClick={scene.path ? () => onNavigate?.(scene.path) : undefined}
-              style={{ opacity: heroFading ? 0 : 1, transition: "opacity 0.26s ease", cursor: scene.path ? "pointer" : "default" }}
+              onClick={() => goToSceneTarget(scene)}
+              style={{ opacity: heroFading ? 0 : 1, transition: "opacity 0.26s ease", cursor: "pointer" }}
             >
               <h1 style={{fontSize:"clamp(38px,5.2vw,62px)",fontWeight:900,lineHeight:1.05,letterSpacing:"-2px",margin:"18px 0 16px",maxWidth:600,color:"#fff"}}>
                 {scene.headline}<span style={{color:"#62E0A2"}}>{scene.accentWord}</span>
@@ -381,7 +382,7 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
             </div>
 
             <div style={{display:"flex",alignItems:"center",gap:16,flexWrap:"wrap"}}>
-              <a href={scene.path} onClick={e=>{e.preventDefault();onNavigate?.(scene.path);}} style={{background:"#62E0A2",color:"#082017",fontWeight:800,borderRadius:10,padding:"13px 18px",display:"inline-flex",alignItems:"center",gap:9,textDecoration:"none",fontSize:15}}>
+              <a href={scene.path} onClick={e=>{e.preventDefault();goToSceneTarget(scene);}} style={{background:"#62E0A2",color:"#082017",fontWeight:800,borderRadius:10,padding:"13px 18px",display:"inline-flex",alignItems:"center",gap:9,textDecoration:"none",fontSize:15}}>
                 {scene.cta} <span aria-hidden="true">→</span>
               </a>
               <a href="#sp-products" onClick={e=>{e.preventDefault();document.getElementById("sp-products")?.scrollIntoView({behavior:"smooth"});}} style={{color:"#d6e0dd",fontSize:14,fontWeight:650,textDecoration:"none"}}>
