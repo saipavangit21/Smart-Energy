@@ -81,60 +81,6 @@ function useScrollReveal() {
   });
 }
 
-/* ── Animated journey strip ──────────────────────────────────── */
-function JourneyStrip({ C, L }) {
-  const ref = useRef(null);
-  const [vis, setVis] = useState(false);
-  useEffect(() => {
-    const obs = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { setVis(true); obs.disconnect(); }
-    }, { threshold: 0.15 });
-    if (ref.current) obs.observe(ref.current);
-    return () => obs.disconnect();
-  }, []);
-  const steps = [
-    { emoji: "😰", color: "#EF4444", bg: "rgba(239,68,68,0.06)", border: "rgba(239,68,68,0.2)",
-      tag: L.journey1Tag||"The problem", title: L.journey1Title||"Peak hour — 18:00",
-      body: L.journey1Body||"Belgian electricity hits €0.48/kWh during evening peaks. Charging your EV right now costs €3.60 for a standard 7.5 kWh top-up.",
-      stat: L.journey1Stat||"€3.60", statSub: L.journey1StatSub||"at peak price tonight" },
-    { emoji: "🔍", color: "#3B82F6", bg: "rgba(59,130,246,0.06)", border: "rgba(59,130,246,0.2)",
-      tag: L.journey2Tag||"The discovery", title: L.journey2Title||"Finds SmartPrice.be",
-      body: L.journey2Body||"Free charge planner shows tonight's cheapest hours. No account, no app — just live EPEX prices and your exact charging window.",
-      stat: L.journey2Stat||"03:00", statSub: L.journey2StatSub||"cheapest hour tonight" },
-    { emoji: "😮", color: "#10B981", bg: "rgba(16,185,129,0.06)", border: "rgba(16,185,129,0.2)",
-      tag: L.journey3Tag||"The surprise", title: L.journey3Title||"Price drops to €0.04/kWh",
-      body: L.journey3Body||"Same 7.5 kWh charge costs €0.30 instead of €3.60. One small habit change — €200+ saved every year, automatically.",
-      stat: L.journey3Stat||"€200+", statSub: L.journey3StatSub||"saved per year" },
-  ];
-  return (
-    <div ref={ref} className="sp-journey" style={{ maxWidth: 1100, margin: "0 auto", padding: "64px 32px" }}>
-      <div className="sp-journey-head" style={{ textAlign: "center", marginBottom: 48 }}>
-        <div style={{ fontSize: 11, fontWeight: 800, color: C.primary, textTransform: "uppercase", letterSpacing: 3, marginBottom: 12 }}>{L.journeyLabel||"Why EPEX matters"}</div>
-        <h2 style={{ fontSize: "clamp(20px,3vw,32px)", fontWeight: 900, color: C.text, letterSpacing: "-0.5px", margin: "0 0 10px" }}>{L.journeyTitle||"From €3.60 to €0.30 — same charge, smarter hour"}</h2>
-        <p style={{ fontSize: 14, color: C.muted, margin: 0 }}>{L.journeySub||"Real EPEX data. Real money saved. No subscription needed."}</p>
-      </div>
-      <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", justifyContent: "center" }}>
-        {steps.flatMap((s, i) => {
-          const card = (
-            <div key={`c${i}`} className="sp-journey-card" style={{ flex: "1 1 220px", maxWidth: 300, background: s.bg, border: `1px solid ${s.border}`, borderRadius: 20, padding: "28px 22px", opacity: vis ? 1 : 0, transform: vis ? "translateY(0px)" : "translateY(44px)", transition: "opacity 0.65s ease, transform 0.65s ease", transitionDelay: `${i * 0.42}s` }}>
-              <div className="sp-journey-emoji" style={{ fontSize: 42, marginBottom: 14 }}>{s.emoji}</div>
-              <div style={{ fontSize: 10, fontWeight: 800, color: s.color, textTransform: "uppercase", letterSpacing: 2, marginBottom: 8 }}>{s.tag}</div>
-              <div style={{ fontSize: 15, fontWeight: 800, color: C.text, marginBottom: 10, lineHeight: 1.35 }}>{s.title}</div>
-              <div className="sp-journey-body" style={{ fontSize: 13, color: C.muted, lineHeight: 1.8, marginBottom: 20 }}>{s.body}</div>
-              <div style={{ fontSize: 30, fontWeight: 900, color: s.color, lineHeight: 1 }}>{s.stat}</div>
-              <div style={{ fontSize: 11, color: C.muted, marginTop: 5, fontWeight: 600 }}>{s.statSub}</div>
-            </div>
-          );
-          const arrow = i < steps.length - 1 ? (
-            <div key={`a${i}`} className="sp-journey-arrow" style={{ fontSize: 26, color: C.muted, padding: "0 10px", flexShrink: 0, opacity: vis ? 1 : 0, transition: "opacity 0.4s ease", transitionDelay: `${i * 0.42 + 0.22}s` }}>→</div>
-          ) : null;
-          return arrow ? [card, arrow] : [card];
-        })}
-      </div>
-    </div>
-  );
-}
-
 /* ═══════════════════════════════════════════════════════════════ */
 export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate }) {
   const { tSection, lang } = useLanguage();
@@ -186,30 +132,32 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
   const [fetchedAt,    setFetchedAt]    = useState(null);
   const [siteStats,    setSiteStats]    = useState(null);
   const [gasCurrent,   setGasCurrent]   = useState(null);
-  const toolsRef  = useRef(null);
-  const evApiRef  = useRef(null);
 
   /* Hero scene rotation: the headline/badge/tagline area and the background
      blobs both change per scene — electricity, EV, fleet, API — rather than
      a small inline card. The live-price block below stays put (it's the
      real-data anchor regardless of which scene is showing). */
   const heroScenes = [
-    { key: "elec", badge: L.heroBadgeLive||"🇧🇪 Belgium · Live electricity prices · updated every 15 min", accent: "#FCD34D", blob: "rgba(234,179,8,0.10)",
-      headline: L.heroNew||"Belgian electricity prices swing up to 10× within the same day.",
-      tagline: L.heroTagline||"SmartPrice shows you the cheapest hour to charge, run your dishwasher, or heat your home.",
-      sub: L.heroSubNew||"Free for households, EV drivers, and fleet managers. No account needed.", path: null },
-    { key: "ev", badge: "🔋 For EV drivers", accent: "#60A5FA", blob: "rgba(59,130,246,0.14)",
-      headline: "Charge your EV for a fraction of the peak price.",
-      tagline: "Find today's cheapest charging window in seconds.",
-      sub: "Save up to 90% versus peak-hour rates — no app, no account.", path: "/ev-charging-belgium" },
-    { key: "fleet", badge: "🚗 For fleet managers", accent: "#93C5FD", blob: "rgba(37,99,235,0.14)",
-      headline: "Stop overpaying on company EV reimbursements.",
-      tagline: "CIR 92-aligned, audit-ready, based on real EPEX prices.",
-      sub: "See your fleet's overpayment versus the flat CREG rate.", path: "/business" },
-    { key: "api", badge: "📡 For developers", accent: "#FBBF24", blob: "rgba(217,119,6,0.14)",
-      headline: "Build on live Belgian electricity prices.",
-      tagline: "Free public REST API — no key required.",
-      sub: "Already powering Home Assistant integrations across Belgium.", path: "/api-docs" },
+    { key: "home", pill: L.pillHome||"Home", path: "/",
+      headline: L.slide0Headline||"Use energy when it costs ", accentWord: L.slide0Accent||"less.",
+      intro: L.slide0Intro||"See the cheapest hours, plan your EV charge, and understand what the changing electricity market means for your home.",
+      cta: L.slide0Cta||"See today's prices" },
+    { key: "ev", pill: L.pillEv||"EV", path: "/ev-charging-belgium",
+      headline: L.slide1Headline||"Make every EV charge ", accentWord: L.slide1Accent||"count.",
+      intro: L.slide1Intro||"Find a cheaper charging window using your battery level, charger speed, and the time you need to leave.",
+      cta: L.slide1Cta||"Plan an EV charge" },
+    { key: "ha", pill: L.pillHA||"Home Assistant", path: "/api-docs",
+      headline: L.slide2Headline||"Put live prices into ", accentWord: L.slide2Accent||"Home Assistant.",
+      intro: L.slide2Intro||"Use SmartPrice sensors in your dashboard and automate appliances around Belgian electricity prices.",
+      cta: L.slide2Cta||"Set up Home Assistant" },
+    { key: "fleet", pill: L.pillFleet||"Fleet", path: "/business",
+      headline: L.slide3Headline||"See what your EV fleet could ", accentWord: L.slide3Accent||"save.",
+      intro: L.slide3Intro||"Compare charging and reimbursement costs with Belgian market prices using SmartPrice fleet tools.",
+      cta: L.slide3Cta||"Explore fleet tools" },
+    { key: "api", pill: L.pillApi||"API", path: "/ev-companies",
+      headline: L.slide4Headline||"Add price intelligence to ", accentWord: L.slide4Accent||"your product.",
+      intro: L.slide4Intro||"Use the public API to show charging apps, energy tools, and customer dashboards when electricity is cheapest.",
+      cta: L.slide4Cta||"Use the public API" },
   ];
   const [heroIdx, setHeroIdx]       = useState(0);
   const [heroFading, setHeroFading] = useState(false);
@@ -218,10 +166,23 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
     setTimeout(() => { setHeroIdx(next); setHeroFading(false); }, 260);
   };
   useEffect(() => {
-    const t = setInterval(() => heroGoTo((heroIdx + 1) % heroScenes.length), 5000);
+    const t = setInterval(() => heroGoTo((heroIdx + 1) % heroScenes.length), 6500);
     return () => clearInterval(t);
   }, [heroIdx]);
   const scene = heroScenes[heroIdx];
+
+  /* Real hourly bars for the price-preview card — today's prices, one per
+     2h, scaled to today's own min/max (not fake sample data). */
+  const todayPrices = prices.filter(p => p.day === "today" && p.hour != null);
+  const chartBars = [];
+  for (let h = 0; h < 24; h += 2) {
+    const match = todayPrices.find(p => p.hour === h);
+    if (match) chartBars.push({ hour: h, mwh: match.price_eur_mwh });
+  }
+  const barVals  = chartBars.map(b => b.mwh);
+  const barMin   = barVals.length ? Math.min(...barVals) : 0;
+  const barMax   = barVals.length ? Math.max(...barVals) : 1;
+  const barMed   = barVals.length ? [...barVals].sort((a,b)=>a-b)[Math.floor(barVals.length/2)] : 0;
 
   /* scroll reveal */
   useScrollReveal();
@@ -391,309 +352,149 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
         </div>
       </nav>
 
-      {/* ── HERO — full viewport, animated gradient ───────────────── */}
-      <div className="sp-hero" style={{minHeight:"100vh",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",textAlign:"center",padding:"120px 24px 80px",position:"relative",overflow:"hidden"}}>
+      {/* ── HERO — dark gradient, rotating scene on the left, live price demo on the right ── */}
+      <div className="sp-hero sp-hero-v2" style={{minHeight:"100vh",display:"flex",alignItems:"center",padding:"104px 32px 64px",position:"relative",overflow:"hidden"}}>
 
-        {/* Decorative floating circles — tinted to match the active scene */}
-        <div className="sp-blob sp-blob-1" style={{ background: scene.blob }} />
-        <div className="sp-blob sp-blob-2" style={{ background: scene.blob }} />
-        <div className="sp-blob sp-blob-3" style={{ background: scene.blob }} />
+        {/* Decorative floating glow */}
+        <div className="sp-blob sp-blob-1" />
+        <div className="sp-blob sp-blob-2" />
 
-        {/* Rotating scene: electricity -> EV -> fleet -> API. Whole block
-            (badge/headline/tagline/sub) fades together on each change. */}
-        <div
-          onClick={scene.path ? () => onNavigate?.(scene.path) : undefined}
-          style={{ opacity: heroFading ? 0 : 1, transition: "opacity 0.26s ease", cursor: scene.path ? "pointer" : "default" }}
-        >
-          {/* Badge */}
-          <div className="sp-animate sp-hero-badge" style={{display:"inline-flex",alignItems:"center",gap:8,background:"rgba(255,255,255,0.15)",border:"1px solid rgba(255,255,255,0.3)",borderRadius:30,padding:"6px 20px",marginBottom:28,fontSize:13,fontWeight:700,color:"#fff",backdropFilter:"blur(8px)"}}>
-            {scene.badge}
-          </div>
+        <div className="sp-hero-grid" style={{width:"min(1200px,100%)",margin:"0 auto",display:"grid",gridTemplateColumns:"1.04fr 0.96fr",gap:64,alignItems:"center",position:"relative",zIndex:1}}>
 
-          {/* Headline */}
-          <h1 className="sp-animate sp-delay-1" style={{fontSize:"clamp(36px,6vw,78px)",fontWeight:900,lineHeight:1.08,margin:"0 auto 24px",maxWidth:860,letterSpacing:"-2.5px",color:"#fff",textShadow:"0 2px 40px rgba(0,0,0,0.15)"}}>
-            <span style={{color:scene.accent}}>{scene.headline}</span>
-          </h1>
-
-          {/* Tagline */}
-          <div className="sp-animate sp-delay-2 sp-hero-tagline" style={{fontSize:"clamp(17px,2.1vw,24px)",fontWeight:700,color:"rgba(255,255,255,0.95)",marginBottom:16,letterSpacing:"-0.3px"}}>
-            {scene.tagline}
-          </div>
-
-          {/* Subtitle */}
-          <p className="sp-animate sp-delay-2 sp-hero-subtitle" style={{fontSize:"clamp(14px,1.7vw,17px)",color:"rgba(255,255,255,0.65)",maxWidth:500,margin:"0 auto 24px",lineHeight:1.75,fontWeight:400}}>
-            {scene.sub}
-          </p>
-        </div>
-
-        {/* Scene dots */}
-        <div style={{ display: "flex", gap: 7, justifyContent: "center", marginBottom: 32 }}>
-          {heroScenes.map((s, i) => (
-            <button
-              key={s.key}
-              onClick={() => heroGoTo(i)}
-              aria-label={`Show ${s.key} scene`}
-              style={{ width: i === heroIdx ? 22 : 7, height: 7, borderRadius: 4, border: "none",
-                background: i === heroIdx ? s.accent : "rgba(255,255,255,0.35)",
-                cursor: "pointer", transition: "all 0.3s ease", padding: 0 }}
-            />
-          ))}
-        </div>
-
-        {/* Live price display */}
-        {currentMwh!=null && (
-          <div className="sp-animate sp-delay-3 sp-glass" style={{display:"inline-flex",alignItems:"center",gap:24,borderRadius:20,padding:"20px 32px",marginBottom:40,flexWrap:"wrap",justifyContent:"center"}}>
-            <div style={{textAlign:"center"}}>
-              <div style={{fontSize:11,color:"rgba(255,255,255,0.55)",fontWeight:700,textTransform:"uppercase",letterSpacing:"2px",marginBottom:4}}>{L.liveNowLabel||"Right now"}</div>
-              <div style={{display:"flex",alignItems:"baseline",gap:8,flexWrap:"wrap",justifyContent:"center"}}>
-                <span style={{fontSize:"clamp(40px,6vw,64px)",fontWeight:900,fontFamily:"monospace",color:currentCol,letterSpacing:"-3px",lineHeight:1}}>{fmtKwh(currentMwh)}</span>
-                <span style={{fontSize:16,color:"rgba(255,255,255,0.7)",fontWeight:700}}>€/kWh</span>
-                {currentLbl && <span style={{fontSize:10,fontWeight:800,color:currentCol,background:`${currentCol}25`,border:`1px solid ${currentCol}50`,borderRadius:20,padding:"3px 10px",textTransform:"uppercase",letterSpacing:"1px"}}>{currentLbl}</span>}
-              </div>
-              <div style={{fontSize:11,color:"rgba(255,255,255,0.35)",marginTop:3}}>{Math.round(currentMwh)} €/MWh wholesale</div>
-            </div>
-            {cheapHour!=null && (
-              <>
-                <div style={{width:1,height:48,background:"rgba(255,255,255,0.15)"}} />
-                <div style={{textAlign:"left"}}>
-                  <div style={{fontSize:11,color:"rgba(255,255,255,0.55)",fontWeight:700,textTransform:"uppercase",letterSpacing:"2px",marginBottom:4}}>
-                    {cheapIsNow?(L.cheapestNowLabel||"Cheapest — now"):(L.bestWindowLabel||"Best window")}
-                  </div>
-                  <div style={{fontSize:20,fontWeight:800,color:"#fff"}}>{cheapIsNow?(L.rightNowText||"Right now!"):` ${fmtHour(cheapHour)} – ${fmtHour(cheapWindowEnd??cheapHour+1)}`}</div>
-                  <div style={{fontSize:13,color:"#4ADE80",fontWeight:700}}>€{fmtKwh(cheapMwh)}/kWh{savingToday!=null&&savingToday>0.3?` · save €${fmtNum2(savingToday)}`:""}</div>
-                </div>
-              </>
-            )}
-            {updatedStr && <div style={{fontSize:10,color:"rgba(255,255,255,0.35)",fontWeight:600}}>↻ {updatedStr}</div>}
-          </div>
-        )}
-
-        {/* Urgency */}
-        {(cheapNow||cheapSoon) && (
-          <div className="sp-animate sp-delay-3 sp-hero-urgency" style={{display:"inline-block",background:"rgba(34,197,94,0.2)",border:"1px solid rgba(34,197,94,0.5)",borderRadius:12,padding:"8px 22px",fontSize:14,fontWeight:700,color:"#4ADE80",marginBottom:32}}>
-            {cheapNow ? (L.cheapestNowBadge||"⚡ Cheapest window RIGHT NOW — plug in") : (L.cheapestSoonBadge||"⚡ Cheapest window in {x}").replace("{x}", minsUntilCheap<60?`${minsUntilCheap} min`:`${Math.floor(minsUntilCheap/60)}h ${minsUntilCheap%60}m`)}
-          </div>
-        )}
-
-        {/* Scroll indicator */}
-        <div className="sp-scroll-indicator" onClick={()=>document.getElementById("sp-products")?.scrollIntoView({behavior:"smooth"})}>
-          <div className="sp-scroll-chevron" />
-        </div>
-      </div>
-
-      {/* ── PRODUCT PICKER ───────────────────────────────────────── */}
-      <div id="sp-products" style={{background:isDark?"#0A1525":"#F0F7FF",borderTop:`1px solid ${isDark?"rgba(255,255,255,0.07)":"rgba(0,0,0,0.07)"}`,padding:"64px 32px 72px"}}>
-        <div style={{maxWidth:1100,margin:"0 auto"}}>
-          <div className="sp-animate" style={{textAlign:"center",marginBottom:56}}>
-            <div style={{fontSize:11,fontWeight:800,color:C.primary,textTransform:"uppercase",letterSpacing:3,marginBottom:14}}>{L.pickerEyebrow||"What are you looking for?"}</div>
-            <h2 style={{fontSize:"clamp(24px,3.5vw,38px)",fontWeight:900,color:C.text,letterSpacing:"-0.8px",lineHeight:1.2,margin:0}}>
-              {L.pickerTitle||<>SmartPrice is free for everyone — <span style={{color:C.primary}}>pick your use case</span></>}
-            </h2>
-          </div>
-          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))",gap:32}}>
-            {[
-              {
-                color:"#16A34A", bg:"rgba(22,163,74,0.12)", iconBg:"linear-gradient(135deg,#15803D,#22C55E)",
-                icon:"🏠",
-                title: L.pickerHHTitle||"Households",
-                desc: L.pickerHHDesc||"Live EPEX prices, cheapest EV charging window, supplier comparison, and daily alerts. No account needed. Free forever.",
-                cta: L.pickerHHCta||"Explore →",
-                onClick: onGetStarted,
-                href: null,
-              },
-              {
-                color:"#2563EB", bg:"rgba(37,99,235,0.10)", iconBg:"linear-gradient(135deg,#1E40AF,#3B82F6)",
-                icon:"💼",
-                title: L.pickerBizTitle||"Business & Fleets",
-                desc: L.pickerBizDesc||"CIR 92-compliant EV reimbursements. Free audit shows exactly what your company overpays on fixed CREG rates vs. real EPEX prices.",
-                cta: L.pickerBizCta||"Get free fleet audit →",
-                href: "/business",
-              },
-              {
-                color:"#D97706", bg:"rgba(217,119,6,0.10)", iconBg:"linear-gradient(135deg,#B45309,#F59E0B)",
-                icon:"⚡",
-                title: L.pickerEvTitle||"EV Companies & Apps",
-                desc: L.pickerEvDesc||"Add live EPEX price intelligence to any charging app. Your app shows where to charge — we show when. One API call, no key, free.",
-                cta: L.pickerEvCta||"View API →",
-                onClick: ()=>window.location.href="/ev-companies",
-                href: null,
-              },
-            ].map((p,i)=>(
-              <div key={i} className="sp-animate" style={{transitionDelay:`${i*0.1}s`,background:isDark?C.card:"#fff",border:`1px solid ${isDark?C.border:"rgba(0,0,0,0.08)"}`,borderRadius:24,padding:"36px 32px",display:"flex",flexDirection:"column",gap:0,boxShadow:isDark?"none":"0 4px 24px rgba(0,0,0,0.06)",cursor:"pointer",transition:"transform 0.15s,box-shadow 0.15s"}}
-                onClick={p.href?()=>window.location.href=p.href:p.onClick}
-                onMouseEnter={e=>{e.currentTarget.style.transform="translateY(-4px)";e.currentTarget.style.boxShadow=isDark?`0 8px 32px ${p.color}22`:"0 12px 40px rgba(0,0,0,0.12)";}}
-                onMouseLeave={e=>{e.currentTarget.style.transform="";e.currentTarget.style.boxShadow=isDark?"none":"0 4px 24px rgba(0,0,0,0.06)";}}>
-                {/* Circle icon */}
-                <div style={{width:72,height:72,borderRadius:"50%",background:p.iconBg,display:"flex",alignItems:"center",justifyContent:"center",fontSize:30,marginBottom:24,boxShadow:`0 8px 24px ${p.color}40`}}>
-                  {p.icon}
-                </div>
-                <div style={{fontSize:20,fontWeight:900,color:C.text,marginBottom:14,letterSpacing:"-0.3px"}}>{p.title}</div>
-                <div style={{fontSize:14,color:C.muted,lineHeight:1.8,flex:1,marginBottom:24}}>{p.desc}</div>
-                <div style={{fontSize:14,fontWeight:700,color:p.color,display:"flex",alignItems:"center",gap:6}}>
-                  {p.cta} <span style={{fontSize:16}}>›</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-
-      <div className="sp-desktop-extra">
-      {/* ── ECO STRIP — hidden on mobile, secondary/educational content ── */}
-      <div className="sp-eco-strip" style={{background:isDark?"linear-gradient(135deg,rgba(16,185,129,0.18) 0%,rgba(5,150,105,0.12) 100%)":"linear-gradient(135deg,rgba(16,185,129,0.12) 0%,rgba(5,150,105,0.07) 100%)",borderTop:"1px solid rgba(16,185,129,0.25)",borderBottom:"1px solid rgba(16,185,129,0.25)",padding:"28px 32px"}}>
-        <div style={{maxWidth:720,margin:"0 auto",textAlign:"center"}}>
-          <div style={{fontSize:10,fontWeight:800,color:C.primary,textTransform:"uppercase",letterSpacing:2.5,marginBottom:12}}>{L.ecoLabel||"Grid impact"}</div>
-          <p style={{fontSize:14,color:isDark?"rgba(255,255,255,0.72)":"C.muted",lineHeight:1.8,margin:"0 0 18px"}}>{L.ecoLine||"EPEX prices fall when wind and solar flood the Belgian grid. Cheap hours = peak renewables. Negative prices = surplus clean energy going to waste — SmartPrice tells you exactly when to use it."}</p>
-          <div style={{display:"flex",gap:10,flexWrap:"wrap",justifyContent:"center"}}>
-            {[L.ecoPill1||"🌱 Lower grid carbon",L.ecoPill2||"💨 Wind surplus hours",L.ecoPill3||"⚡ Zero renewable waste"].map((p,i)=>(
-              <span key={i} style={{fontSize:12,fontWeight:700,color:isDark?"#6EE7B7":"#065F46",background:isDark?"rgba(16,185,129,0.15)":"rgba(16,185,129,0.12)",border:"1px solid rgba(16,185,129,0.3)",borderRadius:20,padding:"5px 14px"}}>{p}</span>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* ── JOURNEY STRIP ────────────────────────────────────────── */}
-      <JourneyStrip C={C} L={L} />
-
-      {/* ── CONTENT WRAPPER ───────────────────────────────────────── */}
-      <div ref={toolsRef}>
-
-
-
-        {/* ── STATS BAR ─────────────────────────────────────────────── */}
-        <div style={{background:C.card,borderBottom:`1px solid ${C.border}`,padding:"16px 32px"}}>
-          <div style={{maxWidth:1200,margin:"0 auto",display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(160px,1fr))",gap:32,textAlign:"center"}}>
-            {[
-              {value:siteStats?.registered_users??100,suffix:"+",label:L.stat1Label||"Belgian households",accent:C.primary},
-              {value:7,suffix:"",label:L.stat2Label||"suppliers compared",accent:C.amber},
-              {value:15,suffix:" min",label:L.stat3Label||"price update interval",accent:C.purple},
-              {value:200,prefix:"€",suffix:"+",label:L.stat4Label||"avg. annual saving",accent:"#10B981"},
-            ].map((s,i)=>(
-              <div key={i} className="sp-animate" style={{transitionDelay:`${i*0.1}s`}}>
-                <div style={{fontSize:24,fontWeight:900,color:s.accent,letterSpacing:"-1px",lineHeight:1}}>
-                  <AnimatedNumber value={s.value} prefix={s.prefix??""} suffix={s.suffix} />
-                </div>
-                <div style={{fontSize:12,color:C.muted,marginTop:6,fontWeight:600}}>{s.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* ── SMART TOOLS ─────────────────────────────────────────── */}
-        <div style={{background:isDark ? C.bg : "linear-gradient(180deg,#F0FDF4,#F7FEF9)",padding:"56px 32px 40px"}}>
-          <div style={{maxWidth:1200,margin:"0 auto"}}>
-            <div className="sp-animate" style={{textAlign:"center",marginBottom:56}}>
-              <div style={{fontSize:11,fontWeight:800,color:C.primary,textTransform:"uppercase",letterSpacing:3,marginBottom:14}}>{L.toolsLabel||"For Belgian households · Free forever"}</div>
-              <h2 style={{fontSize:"clamp(28px,4vw,46px)",fontWeight:900,color:C.text,letterSpacing:"-1px",marginBottom:12}}>{L.toolsTitle||"Four smart tools. Zero cost."}</h2>
-              <p style={{fontSize:16,color:C.muted,maxWidth:520,margin:"0 auto",lineHeight:1.8}}>{L.toolsDesc||"Track live prices, plan your EV charge, get daily alerts, and compare all Belgian suppliers — all in one place."}</p>
+          {/* ── Left: rotating copy ── */}
+          <div className="sp-hero-copy">
+            <div style={{display:"flex",alignItems:"center",gap:9,color:"#62E0A2",fontSize:11,fontWeight:800,letterSpacing:"1.8px",textTransform:"uppercase"}}>
+              <span style={{width:7,height:7,borderRadius:"50%",background:"#62E0A2",boxShadow:"0 0 15px #62E0A2"}} />
+              {L.heroEyebrow||"Belgium · Day-ahead electricity"}
             </div>
 
-            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(260px,1fr))",gap:24}}>
-              {[
-                {icon:"🏡",title:L.toolHomeTitle||"Smart Home",    badge:"Free",    badgeCol:C.primary,  accent:C.primary,  delay:0,
-                  desc:L.toolHomeDesc||"Live Belgian EPEX electricity and gas prices, updated every 15 minutes. See today's cheapest hours at a glance — free for everyone. Sign in to unlock hourly history, personal alerts, and your savings dashboard.",
-                  cta:L.toolHomeCta||"See today's prices →",     onClick:onGetStarted,
-                  cta2:L.toolHomeCta2||"Sign in for more →",     onClick2:onGetStarted},
-                {icon:"🔋",title:L.toolPlannerTitle||"Smart Planner",badge:"Live",  badgeCol:C.primary,  accent:C.primary,  delay:0.1,
-                  desc:L.toolPlannerDesc||"Tell us your battery %, charger speed, and when you need to leave — we find the exact cheapest window on today's EPEX schedule so you never overpay for your EV charge again.",
-                  cta:L.toolPlannerCta||"Plan my next charge →",  onClick:onGetStarted},
-                {icon:"🔔",title:L.toolAlertsTitle||"Smart Alerts", badge:"Free",   badgeCol:"#0EA5E9",  accent:"#0EA5E9",  delay:0.2,
-                  desc:L.toolAlertsDesc||"Every hour, we check for tomorrow's EPEX forecast as soon as it's published and send you a heads-up when prices dip below your threshold — so you can time your EV, heat pump, or washing machine.",
-                  cta:L.toolAlertsCta||"Set up alerts →",          onClick:onGetStarted},
-                {icon:"📊",title:L.toolCompareTitle||"Smart Compare",badge:"7 plans",badgeCol:C.amber,   accent:C.amber,    delay:0.3,
-                  desc:L.toolCompareDesc||"Compare all 7 Belgian electricity and gas suppliers side by side. Enter your consumption and see your real annual cost in 30 seconds — before you switch.",
-                  cta:L.toolCompareCta||"Compare suppliers →",     onClick:()=>onOpenCalculator?.("electricity")},
-              ].map((p,i)=>(
-                <div key={p.title} className="sp-animate sp-card-tool" style={{transitionDelay:`${p.delay}s`}} onClick={p.cta2?undefined:p.onClick}>
-                  <div style={{width:52,height:52,borderRadius:16,background:`${p.accent}12`,border:`1px solid ${p.accent}20`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:24,marginBottom:20}}>{p.icon}</div>
-                  <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
-                    <div style={{fontSize:18,fontWeight:800,color:C.text}}>{p.title}</div>
-                    <span style={{fontSize:10,fontWeight:700,color:p.badgeCol,background:`${p.badgeCol}15`,border:`1px solid ${p.badgeCol}25`,borderRadius:20,padding:"2px 10px"}}>{p.badge}</span>
-                  </div>
-                  <div style={{fontSize:14,color:C.muted,lineHeight:1.75,marginBottom:20,flex:1}}>{p.desc}</div>
-                  {p.cta2 ? (
-                    <div style={{display:"flex",flexDirection:"column",gap:8}}>
-                      <button onClick={e=>{e.stopPropagation();p.onClick();}} style={{padding:"10px 16px",borderRadius:20,fontSize:13,fontWeight:700,background:`linear-gradient(135deg,${p.accent},#22C55E)`,color:"#fff",border:"none",cursor:"pointer",textAlign:"left"}}>
-                        {p.cta}
-                      </button>
-                      <button onClick={e=>{e.stopPropagation();p.onClick2();}} style={{padding:"9px 16px",borderRadius:20,fontSize:13,fontWeight:700,background:"transparent",color:p.accent,border:`1.5px solid ${p.accent}40`,cursor:"pointer",textAlign:"left"}}>
-                        {p.cta2}
-                      </button>
-                    </div>
-                  ) : (
-                    <div style={{fontSize:13,fontWeight:700,color:p.accent}}>{p.cta}</div>
-                  )}
-                </div>
+            <div
+              onClick={scene.path ? () => onNavigate?.(scene.path) : undefined}
+              style={{ opacity: heroFading ? 0 : 1, transition: "opacity 0.26s ease", cursor: scene.path ? "pointer" : "default" }}
+            >
+              <h1 style={{fontSize:"clamp(38px,5.2vw,62px)",fontWeight:900,lineHeight:1.05,letterSpacing:"-2px",margin:"18px 0 16px",maxWidth:600,color:"#fff"}}>
+                {scene.headline}<span style={{color:"#62E0A2"}}>{scene.accentWord}</span>
+              </h1>
+              <p style={{maxWidth:480,color:"rgba(255,255,255,0.65)",fontSize:16,lineHeight:1.7,margin:"0 0 24px"}}>
+                {scene.intro}
+              </p>
+            </div>
+
+            <div style={{display:"flex",alignItems:"center",gap:16,flexWrap:"wrap"}}>
+              <a href={scene.path} onClick={e=>{e.preventDefault();onNavigate?.(scene.path);}} style={{background:"#62E0A2",color:"#082017",fontWeight:800,borderRadius:10,padding:"13px 18px",display:"inline-flex",alignItems:"center",gap:9,textDecoration:"none",fontSize:15}}>
+                {scene.cta} <span aria-hidden="true">→</span>
+              </a>
+              <a href="#sp-products" onClick={e=>{e.preventDefault();document.getElementById("sp-products")?.scrollIntoView({behavior:"smooth"});}} style={{color:"#d6e0dd",fontSize:14,fontWeight:650,textDecoration:"none"}}>
+                {L.heroScrollLink||"Choose what you need ↓"}
+              </a>
+            </div>
+
+            <div style={{marginTop:32,paddingTop:20,borderTop:"1px solid rgba(255,255,255,0.11)",display:"flex",gap:20,alignItems:"center",flexWrap:"wrap",color:"#b1bfbc",fontSize:12}}>
+              <span><strong style={{color:"#f5f8f6",fontSize:14}}>{L.proofFreeLabel||"Free"}</strong> {L.proofFreeSub||"to get started"}</span>
+              <span style={{borderLeft:"1px solid rgba(255,255,255,0.11)",paddingLeft:20}}><strong style={{color:"#f5f8f6",fontSize:14}}>{L.proofBelgiumLabel||"Belgium"}</strong> {L.proofBelgiumSub||"focused"}</span>
+              <span style={{borderLeft:"1px solid rgba(255,255,255,0.11)",paddingLeft:20}}><strong style={{color:"#f5f8f6",fontSize:14}}>{L.proofRefreshLabel||"15 min"}</strong> {L.proofRefreshSub||"market refresh"}</span>
+            </div>
+
+            <div style={{display:"flex",alignItems:"center",gap:8,marginTop:25,flexWrap:"wrap"}}>
+              <span style={{fontSize:10,textTransform:"uppercase",letterSpacing:"1.8px",color:"#90a29e",marginRight:3}}>{L.heroYourUse||"Your use"}</span>
+              {heroScenes.map((s,i)=>(
+                <button key={s.key} onClick={()=>heroGoTo(i)} aria-pressed={i===heroIdx}
+                  style={{border:`1px solid ${i===heroIdx?"rgba(98,224,162,0.55)":"rgba(255,255,255,0.11)"}`,borderRadius:999,color:i===heroIdx?"#62E0A2":"#c5d0ce",background:i===heroIdx?"rgba(98,224,162,0.1)":"transparent",padding:"8px 12px",fontSize:11,fontFamily:"inherit",cursor:"pointer"}}>
+                  {s.pill}
+                </button>
               ))}
             </div>
           </div>
+
+          {/* ── Right: live price demo card ── */}
+          <aside className="sp-hero-demo" aria-label="SmartPrice live price preview" style={{background:"linear-gradient(145deg,#10242e,#0b1922)",border:"1px solid rgba(255,255,255,0.14)",borderRadius:22,padding:24,boxShadow:"0 28px 80px rgba(0,0,0,0.24)",position:"relative",overflow:"hidden"}}>
+            <div style={{position:"absolute",width:260,height:260,borderRadius:"50%",background:"rgba(56,180,123,0.12)",filter:"blur(70px)",right:-120,top:-150,pointerEvents:"none"}} />
+            <div style={{position:"relative",display:"flex",justifyContent:"space-between",alignItems:"center",color:"#b3c2bf",fontSize:12}}>
+              <span>{L.demoRegion||"Belgium · electricity"}</span>
+              <span style={{color:"#62E0A2",fontSize:10,fontWeight:800,letterSpacing:"1px"}}>● {L.demoLive||"LIVE PRICE VIEW"}</span>
+            </div>
+            {currentMwh!=null ? (
+              <>
+                <div style={{position:"relative",margin:"28px 0 22px",display:"flex",alignItems:"flex-end",justifyContent:"space-between",gap:12}}>
+                  <div>
+                    <div style={{fontSize:11,color:"#9eb0ac",marginBottom:8}}>{L.demoCurrentLabel||"CURRENT WHOLESALE PRICE"}</div>
+                    <div style={{display:"flex",alignItems:"baseline"}}>
+                      <span style={{fontSize:"clamp(42px,5vw,60px)",fontWeight:800,letterSpacing:"-0.07em",lineHeight:1,color:"#fff"}}>{fmtKwh(currentMwh)}</span>
+                      <span style={{fontSize:14,color:"#a9b9b6",margin:"0 0 7px 8px"}}>/kWh</span>
+                    </div>
+                  </div>
+                  {currentLbl && <span style={{color:"#62E0A2",background:"rgba(98,224,162,0.1)",border:"1px solid rgba(98,224,162,0.22)",borderRadius:999,padding:"7px 10px",fontSize:11,fontWeight:750,whiteSpace:"nowrap"}}>{currentLbl}</span>}
+                </div>
+                {chartBars.length > 0 && (
+                  <>
+                    <div style={{height:114,display:"flex",gap:7,alignItems:"flex-end",borderBottom:"1px solid rgba(255,255,255,0.11)",padding:"4px 2px 0"}}>
+                      {chartBars.map((b,i)=>{
+                        const range = Math.max(1, barMax-barMin);
+                        const pct = 18 + ((b.mwh-barMin)/range)*82;
+                        return <i key={i} style={{flex:1,minWidth:8,borderRadius:"5px 5px 0 0",height:`${pct}%`,background:b.mwh>barMed?"linear-gradient(180deg,#d9a85d,#8c5a31)":"linear-gradient(180deg,#66e5a5,#238b64)",opacity:0.83}} />;
+                      })}
+                    </div>
+                    <div style={{display:"flex",justifyContent:"space-between",color:"#80918e",fontSize:10,marginTop:8}}>
+                      <span>{fmtHour(chartBars[0].hour)}</span>
+                      <span>{fmtHour(chartBars[Math.floor(chartBars.length/2)].hour)}</span>
+                      <span>{fmtHour(chartBars[chartBars.length-1].hour)}</span>
+                    </div>
+                  </>
+                )}
+                {cheapHour!=null && (
+                  <div style={{marginTop:19,border:"1px solid rgba(98,224,162,0.2)",background:"rgba(98,224,162,0.07)",borderRadius:12,padding:14,display:"flex",justifyContent:"space-between",gap:15,alignItems:"center"}}>
+                    <div>
+                      <small style={{display:"block",color:"#a9b9b6",fontSize:10,textTransform:"uppercase",letterSpacing:"0.08em",marginBottom:5}}>{L.demoBestWindow||"Cheapest upcoming window"}</small>
+                      <strong style={{fontSize:15,color:"#fff"}}>{cheapIsNow?(L.rightNowText||"Right now!"):`${fmtHour(cheapHour)} – ${fmtHour(cheapWindowEnd??cheapHour+1)}`}</strong>
+                    </div>
+                    <b onClick={()=>onNavigate?.("/ev-charging-belgium")} style={{color:"#62E0A2",fontSize:13,cursor:"pointer"}}>{L.demoPlanCharge||"Plan a charge →"}</b>
+                  </div>
+                )}
+                <p style={{color:"#778984",fontSize:10,margin:"12px 0 0"}}>{L.demoDisclaimer||"Live Belgian EPEX wholesale price. Your final retail tariff may differ."}</p>
+              </>
+            ) : (
+              <div style={{padding:"40px 0",textAlign:"center",color:"#9eb0ac",fontSize:13}}>{L.demoNoData||"Prices load in a moment…"}</div>
+            )}
+          </aside>
         </div>
+      </div>
 
-
-        {/* ── EV API SECTION — hidden on mobile, niche developer/B2B pitch not relevant to most household visitors ── */}
-        <div ref={evApiRef} className="sp-ev-api-section" style={{background:isDark?"rgba(10,18,40,0.7)":"rgba(239,246,255,0.8)",borderTop:`1px solid ${C.border}`,borderBottom:`1px solid ${C.border}`,padding:"72px 32px 64px"}}>
-          <div style={{maxWidth:960,margin:"0 auto"}}>
-            <div className="sp-animate" style={{textAlign:"center",marginBottom:52}}>
-              <div style={{fontSize:10,fontWeight:800,color:"#3B82F6",textTransform:"uppercase",letterSpacing:2.5,marginBottom:14}}>{L.evApiLabel||"For charging apps · EV platforms · Fleet software"}</div>
-              <h2 style={{fontSize:"clamp(22px,3.5vw,38px)",fontWeight:900,color:C.text,letterSpacing:"-0.8px",margin:"0 0 8px"}}>{L.evApiTitle||"Your App Shows Where. We Show When."}</h2>
-              <div style={{fontSize:14,color:C.primary,fontWeight:700,marginBottom:0}}>{L.evApiTagline||"One API call. Free forever."}</div>
+      {/* ── OPTIONS — five ways to use SmartPrice ───────────────────── */}
+      <div id="sp-products" style={{background:isDark?"#0A1525":"#F0F7FF",borderTop:`1px solid ${isDark?"rgba(255,255,255,0.07)":"rgba(0,0,0,0.07)"}`,padding:"64px 32px 56px"}}>
+        <div style={{maxWidth:1140,margin:"0 auto"}}>
+          <div className="sp-animate" style={{display:"flex",justifyContent:"space-between",alignItems:"flex-end",gap:22,marginBottom:36,flexWrap:"wrap"}}>
+            <div>
+              <div style={{fontSize:11,fontWeight:800,color:C.primary,textTransform:"uppercase",letterSpacing:3,marginBottom:14}}>{L.optionsEyebrow||"One service · five ways to use it"}</div>
+              <h2 style={{fontSize:"clamp(26px,3.5vw,40px)",fontWeight:900,color:C.text,letterSpacing:"-0.8px",lineHeight:1.15,margin:0,maxWidth:520}}>{L.optionsHeading||"Start with what you came here to do."}</h2>
             </div>
+            <p style={{color:C.muted,fontSize:14,lineHeight:1.7,maxWidth:320,margin:0}}>{L.optionsSub||"Live Belgian prices stay free. Pick a path and go straight to the tool that fits."}</p>
+          </div>
 
-            {/* Side-by-side comparison */}
-            <div className="sp-animate" style={{display:"grid",gridTemplateColumns:"1fr auto 1fr",gap:0,marginBottom:36,alignItems:"stretch"}}>
-              {/* Left — standard EV app */}
-              <div style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:"20px 0 0 20px",padding:"28px 28px 24px"}}>
-                <div style={{fontSize:11,fontWeight:800,color:C.muted,textTransform:"uppercase",letterSpacing:2,marginBottom:20}}>Standard EV app</div>
-                {[
-                  {icon:"📍",label:"Nearest charger",val:"2 stations nearby"},
-                  {icon:"💰",label:"Station price",val:"€0.69/kWh"},
-                  {icon:"🗺️",label:"Route",val:"Turn left in 200m"},
-                  {icon:"❓",label:"Good time to charge?",val:"—",dim:true},
-                  {icon:"❓",label:"Cheapest window tonight",val:"—",dim:true},
-                  {icon:"❓",label:"Saving by waiting 2h",val:"—",dim:true},
-                ].map((r,i)=>(
-                  <div key={i} style={{display:"flex",alignItems:"center",gap:10,padding:"9px 0",borderBottom:i<5?`1px solid ${C.border}`:"none"}}>
-                    <span style={{fontSize:16,width:22,textAlign:"center",opacity:r.dim?0.3:1}}>{r.icon}</span>
-                    <span style={{flex:1,fontSize:13,color:r.dim?C.light:C.muted}}>{r.label}</span>
-                    <span style={{fontSize:13,fontWeight:700,color:r.dim?"rgba(100,116,139,0.4)":C.text}}>{r.val}</span>
-                  </div>
-                ))}
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(200px,1fr))",gap:14}}>
+            {[
+              { kicker:L.opt1Kicker||"01 · Household", title:L.opt1Title||"Check prices", desc:L.opt1Desc||"See today's prices and find the next cheaper hour for everyday energy use.", cta:L.opt1Cta||"Open price dashboard →", onClick:onGetStarted },
+              { kicker:L.opt2Kicker||"02 · EV drivers", title:L.opt2Title||"Plan a charge", desc:L.opt2Desc||"Compare charging windows and estimate the cost for your car.", cta:L.opt2Cta||"Open EV planner →", path:"/ev-charging-belgium" },
+              { kicker:L.opt3Kicker||"03 · Home Assistant", title:L.opt3Title||"Automate at home", desc:L.opt3Desc||"Add SmartPrice sensors and use price levels in your own automations.", cta:L.opt3Cta||"See HACS setup →", path:"/api-docs" },
+              { kicker:L.opt4Kicker||"04 · Fleets", title:L.opt4Title||"Review fleet costs", desc:L.opt4Desc||"Explore EV reimbursement and fleet audit tools for Belgian businesses.", cta:L.opt4Cta||"Open business tools →", path:"/business" },
+              { kicker:L.opt5Kicker||"05 · Developers", title:L.opt5Title||"Build with prices", desc:L.opt5Desc||"Bring public Belgian electricity price data into your product or service.", cta:L.opt5Cta||"Explore API options →", path:"/ev-companies" },
+            ].map((o,i)=>(
+              <div key={i} className="sp-animate sp-option-card" style={{transitionDelay:`${i*0.06}s`,minHeight:178,border:`1px solid ${isDark?C.border:"#dfe8e2"}`,borderRadius:15,padding:20,background:isDark?C.card:"#fff",display:"flex",flexDirection:"column",cursor:"pointer",transition:"transform 0.18s,border-color 0.18s,box-shadow 0.18s"}}
+                onClick={()=>o.onClick?o.onClick():onNavigate?.(o.path)}
+                onMouseEnter={e=>{e.currentTarget.style.transform="translateY(-3px)";e.currentTarget.style.boxShadow="0 12px 30px rgba(22,79,49,0.09)";}}
+                onMouseLeave={e=>{e.currentTarget.style.transform="";e.currentTarget.style.boxShadow="none";}}>
+                <span style={{fontSize:10,color:"#178455",letterSpacing:"0.11em",textTransform:"uppercase",fontWeight:800}}>{o.kicker}</span>
+                <h3 style={{margin:"11px 0 7px",fontSize:17,letterSpacing:"-0.03em",color:C.text}}>{o.title}</h3>
+                <p style={{margin:0,color:C.muted,fontSize:12,lineHeight:1.55,flex:1}}>{o.desc}</p>
+                <span style={{marginTop:15,fontSize:12,fontWeight:750,color:"#168256"}}>{o.cta}</span>
               </div>
+            ))}
+          </div>
 
-              {/* Divider */}
-              <div style={{display:"flex",alignItems:"center",justifyContent:"center",width:48,background:isDark?"#0F1E3C":"#DBEAFE",flexShrink:0}}>
-                <div style={{fontSize:11,fontWeight:800,color:"#3B82F6",writingMode:"vertical-rl",textTransform:"uppercase",letterSpacing:3}}>+ SmartPrice</div>
-              </div>
-
-              {/* Right — SmartPrice adds */}
-              <div style={{background:"rgba(37,99,235,0.07)",border:`1px solid rgba(59,130,246,0.25)`,borderLeft:"none",borderRadius:"0 20px 20px 0",padding:"28px 28px 24px"}}>
-                <div style={{fontSize:11,fontWeight:800,color:"#3B82F6",textTransform:"uppercase",letterSpacing:2,marginBottom:20}}>+ SmartPrice API adds</div>
-                {[
-                  {icon:"⚡",label:"Right now",val:"€38/MWh · €0.21/kWh"},
-                  {icon:"🕐",label:"Cheapest tonight",val:"14:00–15:00"},
-                  {icon:"💶",label:"Rate at best window",val:"€0.04/kWh"},
-                  {icon:"✅",label:"Good time to charge?",val:"Yes / Wait 2h",good:true},
-                  {icon:"✅",label:"Cheapest window found",val:"14:00–15:00",good:true},
-                  {icon:"✅",label:"Save by waiting",val:"€3.20 on 40 kWh",good:true},
-                ].map((r,i)=>(
-                  <div key={i} style={{display:"flex",alignItems:"center",gap:10,padding:"9px 0",borderBottom:i<5?`1px solid rgba(59,130,246,0.12)`:"none"}}>
-                    <span style={{fontSize:16,width:22,textAlign:"center"}}>{r.icon}</span>
-                    <span style={{flex:1,fontSize:13,color:r.good?"#3B82F6":C.muted}}>{r.label}</span>
-                    <span style={{fontSize:13,fontWeight:700,color:r.good?"#22C55E":C.text}}>{r.val}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div style={{background:isDark?"rgba(255,255,255,0.03)":"rgba(0,0,0,0.03)",border:`1px solid ${C.border}`,borderRadius:14,padding:"14px 20px",marginBottom:20,fontFamily:"monospace",fontSize:12,color:C.muted,lineHeight:1.9,textAlign:"center"}}>
-              {L.evApiSpec||"GET /api/current · /api/cheapest · /api/prices/today — No key · Belgium · Every 15 min · Free forever"}
-            </div>
-            <div style={{textAlign:"center"}}>
-              <a href="/api-docs" style={{fontSize:14,fontWeight:700,color:"#3B82F6",textDecoration:"none"}}>Full API docs → smartprice.be/api-docs</a>
-            </div>
+          <div style={{display:"flex",justifyContent:"space-between",gap:18,alignItems:"center",borderTop:`1px solid ${isDark?C.border:"#dbe5de"}`,marginTop:28,paddingTop:16,color:C.muted,fontSize:11,flexWrap:"wrap"}}>
+            <span><strong style={{color:C.text}}>{L.bottomlineMain||"Made for Belgium."}</strong> {L.bottomlineSub||"Clear market data, useful next steps, no clutter."}</span>
           </div>
         </div>
+      </div>
 
         {/* ── EMAIL ALERTS BAR ─────────────────────────────────────── */}
         <div style={{maxWidth:1200,margin:"0 auto",padding:"0 32px 48px"}}>
@@ -745,9 +546,6 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
           ))}
         </div>
 
-
-      </div>{/* /content wrapper */}
-
       {/* ── CTA STRIP ─────────────────────────────────────────────── */}
       <div style={{position:"relative",overflow:"hidden",background:isDark?"linear-gradient(135deg,#0D1F3C 0%,#0F2A1E 100%)":"linear-gradient(135deg,#EFF6FF 0%,#F0FDF4 100%)",borderTop:`1px solid ${isDark?"rgba(255,255,255,0.07)":"rgba(0,0,0,0.07)"}`,borderBottom:`1px solid ${isDark?"rgba(255,255,255,0.07)":"rgba(0,0,0,0.07)"}`}}>
         {/* Decorative chevrons */}
@@ -769,8 +567,6 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
             {L.ctaStripBtn||"Free Fleet Audit →"}
           </a>
         </div>
-      </div>
-
       </div>
 
       {/* ── FOOTER ────────────────────────────────────────────────── */}
@@ -955,24 +751,6 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
           box-shadow: 0 16px 48px rgba(16,185,129,0.12);
         }
 
-        /* Tool cards (clickable) */
-        .sp-card-tool {
-          background: ${C.card};
-          border: 1px solid ${C.border};
-          box-shadow: ${C.shadow};
-          border-radius: 20px;
-          padding: 28px 24px;
-          cursor: pointer;
-          display: flex;
-          flex-direction: column;
-          transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1),
-                      box-shadow 0.3s ease;
-        }
-        .sp-card-tool:hover {
-          transform: translateY(-8px);
-          box-shadow: 0 24px 64px rgba(22,163,74,0.16);
-        }
-
         /* Skeleton shimmer */
         @keyframes sp-shimmer {
           0%,100% { opacity: 0.55; }
@@ -1100,30 +878,17 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
           .sp-card-enterprise { overflow-x: hidden; }
         }
 
-        /* Mobile hero — trim to headline + price, drop the redundant
-           decorative badge and urgency callout (already implied by the
-           "Cheapest — now" / "Best window" label in the price card) */
-        @media (max-width: 640px) {
-          .sp-hero { padding: 88px 20px 48px; }
-          .sp-hero-badge { display: none; }
-          .sp-hero-tagline { font-size: 16px; margin-bottom: 10px; }
-          .sp-hero-subtitle { margin-bottom: 24px; }
-          .sp-hero-urgency { display: none; }
-          .sp-desktop-extra { display: none; }
-
-          /* Trim page density on mobile — "too much on one screen" feedback.
-             Desktop layout is untouched; these only hide/compress secondary
-             content, not the core price/tool sections. */
-          .sp-eco-strip { display: none; }
-          .sp-ev-api-section { display: none; }
-
-          .sp-journey { padding: 40px 20px; }
-          .sp-journey-head { margin-bottom: 28px; }
-          .sp-journey-card { padding: 20px 18px; }
-          .sp-journey-emoji { font-size: 32px; margin-bottom: 8px; }
-          .sp-journey-body { -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 14px; }
-          .sp-journey-arrow { display: none; }
+        /* Hero grid — stack copy above the demo card on narrow screens */
+        @media (max-width: 860px) {
+          .sp-hero-v2 { padding: 96px 20px 48px; min-height: auto; }
+          .sp-hero-grid { grid-template-columns: 1fr !important; gap: 28px !important; }
+          .sp-hero-demo { max-width: 560px; margin: 0 auto; }
         }
+        @media (max-width: 640px) {
+          .sp-hero-v2 { padding: 88px 18px 40px; }
+        }
+
+        /* Options grid already auto-fits via inline grid-template-columns */
       `}</style>
     </div>
   );
