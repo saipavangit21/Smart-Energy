@@ -135,6 +135,77 @@ function JourneyStrip({ C, L }) {
   );
 }
 
+// Compact auto-rotating teaser: one live data source, four audiences.
+// Sits between the hero and the self-select picker cards below it — a short
+// narrative hook, not a forced walkthrough, so visitors still land on the
+// picker fast rather than scrolling through all four topics.
+function NarrativeTeaser({ C, isDark, onNavigate }) {
+  const frames = [
+    { emoji: "⚡", color: C.primary, title: "Live electricity prices",
+      body: "EPEX Spot updated every 15 minutes — see the cheapest hour before you switch anything on.",
+      cta: null },
+    { emoji: "🔋", color: "#3B82F6", title: "Cheaper EV charging",
+      body: "Find today's cheapest charging window — save up to 90% versus peak-hour rates.",
+      cta: () => onNavigate?.("/ev-charging-belgium") },
+    { emoji: "🚗", color: "#2563EB", title: "Fleet management",
+      body: "CIR 92-aligned EV reimbursements for company fleets — audit-ready, based on real EPEX prices.",
+      cta: () => onNavigate?.("/business") },
+    { emoji: "📡", color: "#D97706", title: "Build on our data",
+      body: "Free public REST API, no key required — already powering Home Assistant integrations.",
+      cta: () => onNavigate?.("/api-docs") },
+  ];
+  const [idx, setIdx]       = useState(0);
+  const [fading, setFading] = useState(false);
+  const timerRef = useRef(null);
+
+  const goTo = (next) => {
+    setFading(true);
+    setTimeout(() => { setIdx(next); setFading(false); }, 220);
+  };
+  useEffect(() => {
+    timerRef.current = setInterval(() => goTo((idx + 1) % frames.length), 4000);
+    return () => clearInterval(timerRef.current);
+  }, [idx]);
+
+  const f = frames[idx];
+  return (
+    <div style={{ maxWidth: 760, margin: "0 auto 8px", padding: "0 24px" }}>
+      <div
+        onClick={f.cta || undefined}
+        style={{
+          display: "flex", alignItems: "center", gap: 18,
+          background: isDark ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.85)",
+          border: `1px solid ${f.color}40`, borderRadius: 18, padding: "18px 24px",
+          cursor: f.cta ? "pointer" : "default",
+          opacity: fading ? 0 : 1, transition: "opacity 0.22s ease, border-color 0.3s ease",
+          backdropFilter: "blur(8px)",
+        }}
+      >
+        <div style={{ fontSize: 30, flexShrink: 0 }}>{f.emoji}</div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 14, fontWeight: 800, color: "#fff", marginBottom: 2 }}>{f.title}</div>
+          <div style={{ fontSize: 12.5, color: "rgba(255,255,255,0.7)", lineHeight: 1.5 }}>{f.body}</div>
+        </div>
+        {f.cta && <div style={{ fontSize: 18, color: f.color, flexShrink: 0 }}>›</div>}
+      </div>
+      <div style={{ display: "flex", gap: 6, justifyContent: "center", marginTop: 12 }}>
+        {frames.map((fr, i) => (
+          <button
+            key={i}
+            onClick={() => goTo(i)}
+            aria-label={`Show ${fr.title}`}
+            style={{
+              width: i === idx ? 20 : 6, height: 6, borderRadius: 4, border: "none",
+              background: i === idx ? fr.color : "rgba(255,255,255,0.3)",
+              cursor: "pointer", transition: "all 0.3s ease", padding: 0,
+            }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /* ═══════════════════════════════════════════════════════════════ */
 export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate }) {
   const { tSection, lang } = useLanguage();
@@ -419,6 +490,11 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
             {cheapNow ? (L.cheapestNowBadge||"⚡ Cheapest window RIGHT NOW — plug in") : (L.cheapestSoonBadge||"⚡ Cheapest window in {x}").replace("{x}", minsUntilCheap<60?`${minsUntilCheap} min`:`${Math.floor(minsUntilCheap/60)}h ${minsUntilCheap%60}m`)}
           </div>
         )}
+
+        {/* One data source, four audiences — short teaser before the picker below */}
+        <div className="sp-animate sp-delay-3" style={{ marginTop: 8, marginBottom: 28 }}>
+          <NarrativeTeaser C={C} isDark={isDark} onNavigate={onNavigate} />
+        </div>
 
         {/* Scroll indicator */}
         <div className="sp-scroll-indicator" onClick={()=>document.getElementById("sp-products")?.scrollIntoView({behavior:"smooth"})}>
