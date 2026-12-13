@@ -4,331 +4,41 @@
  * Route: /api-docs
  */
 import { useState, useEffect } from "react";
-import LangSwitcher from "../components/LangSwitcher";
 
 const API = "https://api.smartprice.be";
 
-const C = {
-  bg: "#060B14", card: "#0D1626", border: "rgba(255,255,255,0.08)",
-  teal: "#0D9488", green: "#059669", yellow: "#D97706",
-  text: "#E2E8F0", muted: "#64748B", code: "#0A1628",
-};
-
-function Code({ children, lang = "json" }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <div style={{ position: "relative", marginBottom: 16 }}>
-      <pre style={{ background: C.code, border: `1px solid ${C.border}`, borderRadius: 12, padding: "16px 20px", fontSize: 12, fontFamily: "monospace", color: "#7DD3FC", overflowX: "auto", margin: 0, lineHeight: 1.6 }}>
-        {children}
-      </pre>
-      <button onClick={() => { navigator.clipboard.writeText(children); setCopied(true); setTimeout(() => setCopied(false), 1500); }}
-        style={{ position: "absolute", top: 8, right: 8, background: copied ? C.green : "rgba(255,255,255,0.08)", border: `1px solid ${C.border}`, color: "#fff", borderRadius: 8, padding: "4px 10px", fontSize: 11, cursor: "pointer" }}>
-        {copied ? "✓" : "Copy"}
-      </button>
-    </div>
-  );
-}
-
-function Section({ title, children }) {
-  return (
-    <div style={{ marginBottom: 48 }}>
-      <h2 style={{ fontSize: 20, fontWeight: 800, color: C.teal, marginBottom: 16, paddingBottom: 10, borderBottom: `1px solid ${C.border}` }}>{title}</h2>
-      {children}
-    </div>
-  );
-}
-
-function Endpoint({ method, path, desc, params, response }) {
-  const [open, setOpen] = useState(false);
-  const methodColor = method === "GET" ? C.green : C.yellow;
-  return (
-    <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 14, marginBottom: 12, overflow: "hidden" }}>
-      <div onClick={() => setOpen(o => !o)} style={{ padding: "14px 20px", cursor: "pointer", display: "flex", alignItems: "center", gap: 12 }}>
-        <span style={{ fontSize: 11, fontWeight: 800, color: methodColor, background: `${methodColor}18`, border: `1px solid ${methodColor}44`, borderRadius: 6, padding: "3px 8px", fontFamily: "monospace", flexShrink: 0 }}>{method}</span>
-        <span style={{ fontSize: 13, fontFamily: "monospace", color: "#7DD3FC", flex: 1 }}>{path}</span>
-        <span style={{ fontSize: 12, color: C.muted, flexShrink: 0 }}>{open ? "▲" : "▼"}</span>
-      </div>
-      {open && (
-        <div style={{ padding: "0 20px 20px", borderTop: `1px solid ${C.border}` }}>
-          <p style={{ fontSize: 14, color: C.muted, marginTop: 14, lineHeight: 1.7 }}>{desc}</p>
-          {params && (
-            <>
-              <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, textTransform: "uppercase", letterSpacing: 1, marginBottom: 8, marginTop: 16 }}>Parameters</div>
-              <Code>{params}</Code>
-            </>
-          )}
-          <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, textTransform: "uppercase", letterSpacing: 1, marginBottom: 8, marginTop: 16 }}>Example Response</div>
-          <Code>{response}</Code>
-        </div>
-      )}
-    </div>
-  );
-}
-
-export default function ApiPage({ onGetStarted }) {
-  useEffect(() => {
-    document.title = "Free Belgian Energy Price API — EPEX Spot, EV, Gas | SmartPrice.be";
-    const desc = document.querySelector("meta[name='description']");
-    if (desc) desc.setAttribute("content", "Free REST API for live Belgian EPEX Spot electricity prices, TTF gas prices, and EV charging data. Works with Home Assistant, Node-RED, and any developer integration.");
-    const canonical = document.getElementById('canonical-tag');
-    if (canonical) canonical.setAttribute("href", "https://smartprice.be/api-docs");
-    return () => { document.title = "SmartPrice.be — Belgium Real-Time Electricity & Gas Prices"; };
-  }, []);
-
-  return (
-    <div style={{ minHeight: "100vh", background: C.bg, color: C.text, fontFamily: "'DM Sans', system-ui, sans-serif" }}>
-
-      {/* Nav */}
-      <nav style={{ borderBottom: `1px solid ${C.border}`, padding: "14px 24px", display: "flex", justifyContent: "space-between", alignItems: "center", background: "rgba(6,11,20,0.9)", backdropFilter: "blur(20px)", position: "sticky", top: 0, zIndex: 50 }}>
-        <a href="/" style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none", color: C.text }}>
-          <span>🇧🇪</span>
-          <span style={{ fontSize: 16, fontWeight: 900 }}>SmartPrice</span>
-          <span style={{ fontSize: 10, color: C.teal, background: "rgba(13,148,136,0.1)", border: "1px solid rgba(13,148,136,0.25)", borderRadius: 20, padding: "2px 8px", fontWeight: 700 }}>API</span>
-        </a>
-        <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-          <LangSwitcher />
-          <a href="/" onClick={e => { e.preventDefault(); onGetStarted(); }} style={{ padding: "8px 18px", borderRadius: 20, fontSize: 13, fontWeight: 700, background: `linear-gradient(135deg,${C.teal},#1A56A4)`, color: "#fff", textDecoration: "none" }}>Dashboard</a>
-        </div>
-      </nav>
-
-      <div style={{ maxWidth: 860, margin: "0 auto", padding: "40px 20px" }}>
-
-        {/* Header */}
-        <div style={{ marginBottom: 48 }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(13,148,136,0.1)", border: "1px solid rgba(13,148,136,0.25)", borderRadius: 30, padding: "5px 14px", fontSize: 12, color: C.teal, fontWeight: 700, marginBottom: 16 }}>
-            🔓 Free · No API key required · CC BY 4.0
-          </div>
-          <h1 style={{ fontSize: "clamp(28px,5vw,48px)", fontWeight: 900, letterSpacing: "-1.5px", margin: "0 0 16px", lineHeight: 1.1 }}>
-            <span style={{ background: `linear-gradient(135deg,#fff 40%,${C.teal})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-              SmartPrice.be API
-            </span>
-          </h1>
-          <p style={{ fontSize: 16, color: C.muted, lineHeight: 1.7, maxWidth: 620, margin: 0 }}>
-            Public REST API for Belgian electricity and gas prices. Use it in Home Assistant automations, Node-RED flows, or any application. Free, no authentication required for price data.
-          </p>
-        </div>
-
-        {/* Base URL */}
-        <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 14, padding: "16px 20px", marginBottom: 40 }}>
-          <div style={{ fontSize: 11, color: C.muted, textTransform: "uppercase", letterSpacing: 1, marginBottom: 8 }}>Base URL</div>
-          <Code>{API}</Code>
-          <div style={{ fontSize: 12, color: C.muted }}>All endpoints return JSON. CORS enabled for all origins.</div>
-        </div>
-
-        {/* Quick start — generic, for any language/integration, not just Home Assistant */}
-        <Section title="🚀 Quick Start — any language or platform">
-          <p style={{ fontSize: 14, color: C.muted, lineHeight: 1.7, marginBottom: 20 }}>
-            This is a plain REST API — the Home Assistant and Node-RED sections below are just two examples. Any application, backend, or device can call it directly. No SDK, no API key, no headers required for price data.
-          </p>
-          <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 8 }}>curl</div>
-          <Code>{`curl ${API}/api/current`}</Code>
-          <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 8, marginTop: 16 }}>JavaScript / Node.js</div>
-          <Code>{`const res = await fetch("${API}/api/current");
+const JS_SNIPPET = `const res = await fetch("${API}/api/current");
 const data = await res.json();
-console.log(data.current.price_eur_mwh); // e.g. 145.2`}</Code>
-          <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 8, marginTop: 16 }}>Python</div>
-          <Code>{`import requests
-data = requests.get("${API}/api/current").json()
-print(data["current"]["price_eur_mwh"])`}</Code>
-        </Section>
+console.log(data.current.price_eur_mwh);`;
 
-        {/* Home Assistant section */}
-        <Section title="🏠 Home Assistant Integration">
-          <p style={{ fontSize: 14, color: C.muted, lineHeight: 1.7, marginBottom: 20 }}>
-            Add SmartPrice live EPEX prices to Home Assistant using the <strong style={{ color: C.text }}>RESTful sensor</strong> integration. No custom component needed.
-          </p>
-          <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 8 }}>configuration.yaml</div>
-          <Code>{`sensor:
+const PYTHON_SNIPPET = `import requests
+data = requests.get("${API}/api/current").json()
+print(data["current"]["price_eur_mwh"])`;
+
+const HA_SNIPPET = `sensor:
   - platform: rest
     name: "EPEX Spot Belgium"
     resource: ${API}/api/current
-    value_template: "{{ value_json.current.price_eur_mwh }}"
-    unit_of_measurement: "€/MWh"
-    scan_interval: 900  # every 15 minutes
+    value_template: "{{ value_json.current.price_eur_kwh }}"
+    unit_of_measurement: "€/kWh"
+    scan_interval: 900
     json_attributes:
-      - current
+      - current`;
 
-  - platform: rest
-    name: "Belgium Cheapest Hours"
-    resource: ${API}/api/cheapest?hours=5
-    value_template: "{{ value_json.cheapest_hours[0].price_eur_mwh }}"
-    unit_of_measurement: "€/MWh"
-    scan_interval: 3600  # every hour
-    json_attributes:
-      - cheapest_hours`}</Code>
-
-          <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 8 }}>Automation example — start EV charging at cheapest hour</div>
-          <Code>{`automation:
-  - alias: "Start EV charging at cheapest hour"
-    trigger:
-      - platform: time_pattern
-        hours: "*"
-        minutes: "0"
-    condition:
-      - condition: template
-        value_template: >
-          {{ states('sensor.epex_spot_belgium') | float < 60 }}
-    action:
-      - service: switch.turn_on
-        target:
-          entity_id: switch.ev_charger`}</Code>
-
-          <div style={{ background: "rgba(13,148,136,0.06)", border: "1px solid rgba(13,148,136,0.2)", borderRadius: 12, padding: "14px 18px", fontSize: 13, color: C.muted, lineHeight: 1.7 }}>
-            💡 <strong style={{ color: C.text }}>Pro tip:</strong> Use the <code style={{ color: C.teal }}>/api/cheapest</code> endpoint to get the next 5 cheapest windows and automate scheduling. Combine with <code style={{ color: C.teal }}>input_boolean</code> helpers to enable/disable smart charging.
-          </div>
-        </Section>
-
-        {/* Endpoints */}
-        <Section title="📡 Endpoints">
-          <Endpoint
-            method="GET"
-            path="/api/current"
-            desc="Returns the current hour's EPEX Spot price for Belgium. Updates every 15 minutes."
-            response={`{
-  "success": true,
-  "current": {
-    "timestamp": "2026-03-15T14:00:00.000Z",
-    "price_eur_mwh": 145.2,
-    "price_eur_kwh": 0.000145,
-    "source": "Energy-Charts",
-    "day": "today",
-    "hour": 14,
-    "hour_label": "14:00",
-    "is_current": true,
-    "is_negative": false,
-    "price_category": "expensive"
-  },
-  "timestamp": "2026-03-15T14:32:00.000Z"
-}`}
-          />
-
-          <Endpoint
-            method="GET"
-            path="/api/prices/today"
-            desc="Returns all 24 hourly prices for today (and tomorrow, once EPEX Spot publishes — nominally 13:00 CET, but routinely closer to 14:30 CET in practice). Includes stats."
-            response={`{
-  "success": true,
-  "source": "Energy-Charts",
-  "data": [
-    {
-      "timestamp": "2026-03-15T00:00:00.000Z",
-      "price_eur_mwh": 82.4,
-      "price_eur_kwh": 0.0000824,
-      "day": "today",
-      "hour": 0,
-      "hour_label": "00:00",
-      "is_current": false,
-      "is_negative": false,
-      "price_category": "cheap"
-    }
-    // ... 23 more hours
-  ],
-  "stats": {
-    "today": { "min": 18.2, "max": 183.5, "avg": 94.1, "negative_hours": 0 },
-    "tomorrow": null
-  }
-}`}
-          />
-
-          <Endpoint
-            method="GET"
-            path="/api/cheapest?hours=5"
-            desc="Returns the N cheapest upcoming hours (today + tomorrow). Perfect for scheduling appliances and EV charging."
-            params={`hours  (optional, default: 5, max: 24)
-           Number of cheapest hours to return`}
-            response={`{
-  "success": true,
-  "cheapest_hours": [
-    {
-      "timestamp": "2026-03-15T02:00:00.000Z",
-      "price_eur_mwh": 18.2,
-      "price_eur_kwh": 0.0000182,
-      "hour_label": "02:00",
-      "price_category": "very_cheap"
-    },
-    // ... more hours
-  ]
-}`}
-          />
-
-          <Endpoint
-            method="GET"
-            path="/api/health"
-            desc="Health check endpoint. Returns status of database, EPEX data and authentication service."
-            response={`{
-  "status": "ok",
-  "version": "2.0.0",
-  "checks": {
-    "database": { "status": "ok" },
-    "epex": { "status": "ok", "points": 96, "latest_price": 145.2 },
-    "auth": { "status": "ok", "user_count": 11 }
-  }
-}`}
-          />
-        </Section>
-
-        {/* Rate limits */}
-        <Section title="⚡ Rate Limits & Usage">
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 12, marginBottom: 20 }}>
-            {[
-              { label: "Rate limit", value: "1 request per endpoint per 15 min for direct API callers — prices don't update more often than that anyway. No limit when used from a browser on smartprice.be.", icon: "🔄" },
-              { label: "Authentication", value: "None required", icon: "🔓" },
-              { label: "Price updates", value: "Every 15 min", icon: "🕐" },
-              { label: "Data license", value: "CC BY 4.0", icon: "📄" },
-            ].map(s => (
-              <div key={s.label} style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 12, padding: "16px 18px" }}>
-                <div style={{ fontSize: 20, marginBottom: 8 }}>{s.icon}</div>
-                <div style={{ fontSize: 11, color: C.muted, marginBottom: 4 }}>{s.label}</div>
-                <div style={{ fontSize: 15, fontWeight: 700 }}>{s.value}</div>
-              </div>
-            ))}
-          </div>
-          <p style={{ fontSize: 13, color: C.muted, lineHeight: 1.7 }}>
-            For high-volume use or commercial integrations, please contact <a href="mailto:info@smartprice.be" style={{ color: C.teal }}>info@smartprice.be</a>. Price data sourced from <a href="https://energy-charts.info" target="_blank" rel="noopener noreferrer" style={{ color: C.teal }}>Energy-Charts.info</a> (Fraunhofer ISE) and Elia Open Data under CC BY 4.0.
-          </p>
-        </Section>
-
-        {/* Node-RED example */}
-        <Section title="🔴 Node-RED / n8n / Other">
-          <p style={{ fontSize: 14, color: C.muted, lineHeight: 1.7, marginBottom: 16 }}>
-            Use a simple HTTP Request node pointed at any endpoint. No headers required.
-          </p>
-          <Code>{`// Node-RED HTTP Request node config:
+const NODE_RED_SNIPPET = `// HTTP Request node
 // Method: GET
 // URL: ${API}/api/current
-// Return: Parsed JSON object
+// Return: a parsed JSON object
 
-// Access price in function node:
+// Function node
 const price = msg.payload.current.price_eur_mwh;
-const category = msg.payload.current.price_category;
-
 if (price < 50) {
-  // Send "cheap" notification
-  msg.payload = \`🟢 Cheap electricity: €\${price}/MWh\`;
-  return [msg, null];
-} else {
-  msg.payload = null;
-  return [null, msg];
-}`}</Code>
-        </Section>
+  msg.payload = \`Cheap electricity: €\${price}/MWh\`;
+  return msg;
+}
+return null;`;
 
-        {/* Fluvius P1 section */}
-        <div id="fluvius">
-          <Section title="📡 Fluvius P1 Smart Meter">
-            <p style={{ fontSize: 14, color: C.muted, lineHeight: 1.7, marginBottom: 16 }}>
-              Push real-time readings from your Fluvius digital meter (P1 port) to SmartPrice. Your dashboard will show live power consumption, solar export, and a <strong style={{ color: C.text }}>charge signal</strong> — "charge now" when the EPEX all-in price is below €0.12/kWh.
-            </p>
-            <div style={{ background: "rgba(99,102,241,0.07)", border: "1px solid rgba(99,102,241,0.2)", borderRadius: 12, padding: "16px 18px", fontSize: 13, color: C.muted, lineHeight: 1.7, marginBottom: 20 }}>
-              <strong style={{ color: C.text }}>Auth required — only for this endpoint.</strong> Price data above needs no key at all; pushing your own P1 meter data does, since it's tied to your account. Use it as the <code style={{ color: "#818CF8" }}>x-api-key</code> header below — a separate, revocable token, not your login password or session cookie.
-              <div style={{ marginTop: 12 }}>
-                <a href="/" onClick={e => { e.preventDefault(); onGetStarted(); }} style={{ display: "inline-block", padding: "9px 18px", borderRadius: 20, fontSize: 13, fontWeight: 700, background: "rgba(99,102,241,0.15)", border: "1px solid rgba(99,102,241,0.35)", color: "#A5B4FC", textDecoration: "none" }}>
-                  🔑 Sign in → Profile → Generate API token
-                </a>
-              </div>
-            </div>
-
-            <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 8 }}>configuration.yaml — push P1 readings every 10 seconds</div>
-            <Code>{`rest_command:
+const P1_PUSH_SNIPPET = `rest_command:
   push_p1_to_smartprice:
     url: ${API}/api/fluvius/push
     method: POST
@@ -349,11 +59,9 @@ automation:
       platform: time_pattern
       seconds: "/10"
     action:
-      service: rest_command.push_p1_to_smartprice`}</Code>
+      service: rest_command.push_p1_to_smartprice`;
 
-            <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 8, marginTop: 20 }}>GET /api/fluvius/latest — read back with charge signal</div>
-            <Code>{`# Response
-{
+const P1_LATEST_RESPONSE = `{
   "reading": {
     "power_w": 1234,
     "solar_w": 456,
@@ -366,10 +74,9 @@ automation:
     "charge_signal": "charge_now",
     "charge_threshold_eur_kwh": 0.12
   }
-}`}</Code>
+}`;
 
-            <div style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 8, marginTop: 20 }}>Common P1 entity names (DSMR / Dutch Smart Meter)</div>
-            <Code>{`# Power consumption (W)
+const P1_ENTITIES = `# Power consumption (W)
 sensor.power_consumption        # DSMR component
 sensor.p1_power_use             # Home Wizard P1
 sensor.electricity_currently_delivered_1  # Slimme Meter
@@ -384,20 +91,260 @@ sensor.p1_electricity_delivered_1
 
 # Gas (m³)
 sensor.gas_consumption_total
-sensor.p1_gas_delivered`}</Code>
+sensor.p1_gas_delivered`;
 
-            <div style={{ background: "rgba(13,148,136,0.06)", border: "1px solid rgba(13,148,136,0.2)", borderRadius: 12, padding: "14px 18px", fontSize: 13, color: C.muted, lineHeight: 1.7, marginTop: 16 }}>
-              💡 <strong style={{ color: C.text }}>History endpoint:</strong> <code style={{ color: C.teal }}>/api/fluvius/history?hours=24</code> returns 5-minute bucketed readings for the last 24 hours (max 168h / 7 days). Good for daily energy dashboards.
-            </div>
-          </Section>
-        </div>
+const ENDPOINTS = [
+  {
+    path: "/api/current",
+    desc: "Belgian EPEX price for the current hour, in both price units. Prices come in 15-minute slots; this returns the first slot of the hour.",
+    response: `{
+  "success": true,
+  "current": {
+    "timestamp": "2026-12-13T13:00:00.000Z",
+    "price_eur_mwh": 145.2,
+    "price_eur_kwh": 0.1452,
+    "source": "Energy-Charts",
+    "day": "today",
+    "hour": 14,
+    "hour_label": "14:00",
+    "is_current": true,
+    "is_negative": false,
+    "price_category": "expensive"
+  },
+  "timestamp": "2026-12-13T13:12:00.000Z"
+}`,
+  },
+  {
+    path: "/api/prices/today",
+    desc: "All of today's prices in 15-minute slots, with summary statistics. Tomorrow's prices are included once they are published, usually around 14:30 Belgian time. Until then, stats.tomorrow is null.",
+    response: `{
+  "success": true,
+  "source": "Energy-Charts",
+  "data": [{
+    "timestamp": "2026-12-13T14:00:00.000Z",
+    "price_eur_mwh": 82.4,
+    "price_eur_kwh": 0.0824,
+    "day": "today",
+    "hour": 15,
+    "hour_label": "15:00",
+    "is_negative": false
+  }],
+  "stats": {
+    "today": { "min": 18.2, "max": 206.0, "avg": 94.7, "negative_hours": 0 },
+    "tomorrow": null
+  }
+}`,
+  },
+  {
+    path: "/api/cheapest?hours=5",
+    desc: "The cheapest upcoming 15-minute slots, lowest price first. The hours query parameter sets how many slots to return (default 5).",
+    response: `{
+  "success": true,
+  "cheapest_hours": [{
+    "timestamp": "2026-12-13T22:00:00.000Z",
+    "price_eur_mwh": 18.2,
+    "price_eur_kwh": 0.0182,
+    "hour_label": "23:00",
+    "is_negative": false
+  }]
+}`,
+  },
+  {
+    path: "/api/health",
+    desc: "Service health, including whether price data is up to date. Response shortened.",
+    response: `{
+  "status": "ok",
+  "version": "2.0.0",
+  "checks": {
+    "database": { "status": "ok" },
+    "epex": { "status": "ok", "points": 96, "stale": false }
+  }
+}`,
+  },
+];
 
-        <div style={{ textAlign: "center", fontSize: 12, color: C.muted, paddingTop: 24, borderTop: `1px solid ${C.border}` }}>
-          Questions? <a href="mailto:info@smartprice.be" style={{ color: C.teal }}>info@smartprice.be</a>
-          {" · "}Data: Energy-Charts.info · Elia Open Data (CC BY 4.0)
-          {" · "}<a href="/" style={{ color: C.teal }}>SmartPrice.be</a>
-        </div>
-      </div>
+function CopyButton({ text, label = "Copy", className = "" }) {
+  const [status, setStatus] = useState(null);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus("Copied");
+    } catch {
+      setStatus("Select and copy");
+    }
+    setTimeout(() => setStatus(null), 1300);
+  };
+  return <button type="button" className={`button ${className}`} onClick={copy}>{status || label}</button>;
+}
+
+function CodeCard({ title, code }) {
+  return (
+    <article className="codecard">
+      <CopyButton text={code} className="copy" />
+      <h3>{title}</h3>
+      <pre>{code}</pre>
+    </article>
+  );
+}
+
+function Endpoint({ path, desc, response, open }) {
+  return (
+    <details className="endpoint" open={open}>
+      <summary><span className="method">GET</span><span className="path">{path}</span><span className="chevron" aria-hidden="true" /></summary>
+      <div className="endpoint-body"><p>{desc}</p>{response && <pre className="response">{response}</pre>}</div>
+    </details>
+  );
+}
+
+export default function ApiPage({ onGetStarted }) {
+  useEffect(() => {
+    const target = window.location.hash && document.getElementById(window.location.hash.slice(1));
+    if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
+    document.title = "Free Belgian Energy Price API — EPEX Spot, EV, Gas | SmartPrice.be";
+    const desc = document.querySelector("meta[name='description']");
+    if (desc) desc.setAttribute("content", "Free REST API for live Belgian EPEX Spot electricity prices, TTF gas prices, and EV charging data. Works with Home Assistant, Node-RED, and any developer integration.");
+    const canonical = document.getElementById("canonical-tag");
+    if (canonical) canonical.setAttribute("href", "https://smartprice.be/api-docs");
+    return () => { document.title = "SmartPrice.be — Belgium Real-Time Electricity & Gas Prices"; };
+  }, []);
+
+  return (
+    <div className="sp-api">
+      <header className="nav"><div className="wrap navin">
+        <a className="brand" href="/">🇧🇪 SmartPrice <span>API</span></a>
+        <button type="button" className="button" onClick={onGetStarted}>Open dashboard →</button>
+      </div></header>
+
+      <main className="wrap">
+        <section className="hero">
+          <span className="pill">🔓 Public price endpoints · No API key · JSON</span>
+          <h1>Belgian energy data,<br />ready to integrate.</h1>
+          <p>Read Belgian EPEX Spot prices from any server or application. Home Assistant and Node-RED snippets below are examples; public price endpoints require no authentication.</p>
+          <div className="base">
+            <div><small>Base URL</small><code>{API}</code></div>
+            <CopyButton text={API} label="Copy base URL" />
+          </div>
+          <div className="info"><strong>Browser CORS:</strong> Browser-based clients must use an allowed origin. Server-side clients such as curl and backend services can call the public endpoints without browser CORS restrictions.</div>
+        </section>
+
+        <section className="section">
+          <h2>01 · Quick start</h2>
+          <p>Try the current price endpoint in the language you use.</p>
+          <div className="quick">
+            <CodeCard title="curl" code={`curl ${API}/api/current`} />
+            <CodeCard title="JavaScript" code={JS_SNIPPET} />
+            <CodeCard title="Python" code={PYTHON_SNIPPET} />
+          </div>
+          <div className="notice">The API reports wholesale EPEX prices. <strong>145.2 €/MWh = 0.1452 €/kWh.</strong> Supplier charges, network costs and taxes are not included.</div>
+        </section>
+
+        <section className="section">
+          <h2>02 · Endpoints</h2>
+          <p>Examples below show the response shape. Timestamps and prices are sample data.</p>
+          {ENDPOINTS.map((e, i) => <Endpoint key={e.path} {...e} open={i === 0} />)}
+        </section>
+
+        <section className="section">
+          <h2>03 · Home Assistant REST sensor</h2>
+          <p>Add the REST integration to <code>configuration.yaml</code>. No custom component needed.</p>
+          <CodeCard title="configuration.yaml" code={HA_SNIPPET} />
+          <div className="notice">Use the field name <code>price_eur_kwh</code> for €/kWh or <code>price_eur_mwh</code> for €/MWh. Direct callers are limited to one request per endpoint per 15 minutes, so keep <code>scan_interval</code> at 900 or higher.</div>
+        </section>
+
+        <section className="section">
+          <h2>04 · Node-RED and n8n</h2>
+          <p>Point an HTTP Request node at any price endpoint. No headers required.</p>
+          <CodeCard title="Node-RED" code={NODE_RED_SNIPPET} />
+        </section>
+
+        <section className="section" id="fluvius">
+          <h2>05 · Fluvius P1 smart meter</h2>
+          <p>Push readings from your digital meter's P1 port to see live consumption, solar export and a charge signal in your dashboard.</p>
+          <div className="notice">
+            <strong>An API token is required for this section only.</strong> Meter readings are tied to your account, so send your token in the <code>x-api-key</code> header. It is separate from your password and can be revoked.
+            <div className="notice-action"><button type="button" className="button" onClick={onGetStarted}>Sign in → Profile → Generate API token</button></div>
+          </div>
+          <CodeCard title="configuration.yaml · push every 10 seconds" code={P1_PUSH_SNIPPET} />
+          <Endpoint path="/api/fluvius/latest" desc="Your latest reading, with a signal that says when the price is low enough to charge." response={P1_LATEST_RESPONSE} />
+          <Endpoint path="/api/fluvius/history?hours=24" desc="Readings grouped into 5-minute buckets for the last 24 hours. The maximum is 168 hours (7 days)." />
+          <CodeCard title="Common P1 entity names" code={P1_ENTITIES} />
+        </section>
+
+        <section className="section">
+          <h2>06 · Usage notes</h2>
+          <div className="panel"><table className="table"><tbody>
+            <tr><td>Authentication</td><td>Not required for public price endpoints.</td></tr>
+            <tr><td>Rate limit</td><td>Direct callers: one request per endpoint per 15 minutes. SmartPrice website traffic is exempt.</td></tr>
+            <tr><td>Price updates</td><td>Prices are set a day ahead in 15-minute slots. Tomorrow's usually appear around 14:30 Belgian time.</td></tr>
+            <tr><td>Data units</td><td><code>price_eur_mwh</code> is €/MWh; <code>price_eur_kwh</code> is €/kWh.</td></tr>
+            <tr><td>License</td><td>Data from <a href="https://energy-charts.info" target="_blank" rel="noopener noreferrer">Energy-Charts.info</a> (Fraunhofer ISE) and Elia Open Data under CC BY 4.0. Attribute the source in your application; verify source terms when redistributing.</td></tr>
+            <tr><td>Browser access</td><td>Cross-origin browser calls depend on the configured CORS allowlist. Server-side calls are not subject to browser CORS.</td></tr>
+            <tr><td>High volume</td><td>For high-volume or commercial use, contact <a href="mailto:info@smartprice.be">info@smartprice.be</a>.</td></tr>
+          </tbody></table></div>
+        </section>
+      </main>
+
+      <footer className="footer"><div className="wrap footerin">
+        <span>SmartPrice.be API · Public Belgian energy price data</span>
+        <span><a href="/ev-charging-belgium">EV planner</a> · <a href="mailto:info@smartprice.be">Support</a></span>
+      </div></footer>
+
+      <style>{`
+        .sp-api{--bg:#07111f;--panel:#0e1b2d;--panel2:#0a1524;--line:#21344d;--text:#eef5ff;--muted:#a3b2c6;--teal:#4ee0c1;--blue:#82c3ff;--green:#81e1a9;min-height:100vh;background:var(--bg);color:var(--text);font:15px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+        .sp-api,.sp-api *{box-sizing:border-box}
+        .sp-api a{color:var(--blue)}
+        .sp-api .wrap{width:min(980px,calc(100% - 40px));margin:auto}
+        .sp-api .nav{position:sticky;top:0;z-index:4;background:#07111fee;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+        .sp-api .navin{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+        .sp-api .brand{text-decoration:none;color:var(--text);font-weight:900}
+        .sp-api .brand span{color:var(--teal)}
+        .sp-api .hero{padding:55px 0 32px}
+        .sp-api .pill{display:inline-flex;border:1px solid #1d5b55;background:#0d2928;border-radius:999px;padding:5px 12px;color:#a6f1dc;font-size:12px;font-weight:800}
+        .sp-api .hero h1{font-size:clamp(34px,5vw,55px);line-height:1.04;letter-spacing:-.045em;margin:15px 0 12px}
+        .sp-api .hero p{color:#bac9dc;max-width:730px;font-size:16px;margin:0}
+        .sp-api .base{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 18px;margin-top:25px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(120deg,#0e1b2d,#0b1727)}
+        .sp-api .base small{display:block;color:var(--muted);font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800}
+        .sp-api .base code{font-size:15px;color:var(--blue)}
+        .sp-api .button{border:1px solid #31506e;background:#11243a;border-radius:10px;color:#dff4ff;padding:8px 11px;font-family:inherit;font-weight:750;font-size:12px;cursor:pointer}
+        .sp-api .button:hover{border-color:var(--teal)}
+        .sp-api .section{padding:24px 0 10px;scroll-margin-top:64px}
+        .sp-api .section h2{font-size:21px;margin:0 0 12px;color:var(--teal);letter-spacing:-.02em}
+        .sp-api .section>p{color:var(--muted);margin:0 0 17px}
+        .sp-api .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+        .sp-api .codecard{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+        .sp-api .codecard h3{margin:0 0 14px;padding-right:70px;color:#dcecff;font-size:13px}
+        .sp-api .codecard pre{margin:0;overflow:auto;white-space:pre;color:#91d7ff;font:12px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace}
+        .sp-api .copy{position:absolute;right:9px;top:9px}
+        .sp-api .info{margin-top:14px;padding:12px 14px;border:1px solid #5b4b22;background:#2d2410;border-radius:12px;color:#f5dc9e;font-size:12px}
+        .sp-api .notice{margin:12px 0;padding:13px 15px;border:1px solid #244362;background:#0d2035;border-radius:12px;color:#bbd5ee;font-size:13px}
+        .sp-api .notice strong{color:#e9f4ff}
+        .sp-api .notice-action{margin-top:10px}
+        .sp-api .endpoint{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:10px 0;overflow:hidden}
+        .sp-api .endpoint summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px}
+        .sp-api .endpoint summary::-webkit-details-marker{display:none}
+        .sp-api .method{color:var(--green);font:800 11px ui-monospace,monospace;border:1px solid #286043;background:#10261d;border-radius:6px;padding:3px 7px}
+        .sp-api .path{font:13px ui-monospace,monospace;color:var(--blue);flex:1;min-width:0;overflow-wrap:anywhere}
+        .sp-api .chevron{color:var(--muted)}
+        .sp-api .chevron:before{content:"+"}
+        .sp-api .endpoint[open] .chevron:before{content:"−"}
+        .sp-api .endpoint-body{border-top:1px solid var(--line);padding:14px 16px 16px}
+        .sp-api .endpoint-body p{margin:0 0 12px;color:var(--muted);font-size:13px}
+        .sp-api .endpoint-body p:last-child{margin-bottom:0}
+        .sp-api .response{margin:0;background:#08121f;border:1px solid #1b2b40;border-radius:10px;padding:14px;overflow:auto;color:#b5edcb;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+        .sp-api .panel{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px}
+        .sp-api .table{width:100%;border-collapse:collapse;font-size:13px}
+        .sp-api .table td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+        .sp-api .table tr:last-child td{border-bottom:0}
+        .sp-api .table td:first-child{color:#d9e7f6;font-weight:750}
+        .sp-api .table td:last-child{color:var(--muted)}
+        .sp-api .footer{margin-top:42px;border-top:1px solid var(--line);padding:20px 0;color:var(--muted);font-size:12px}
+        .sp-api .footerin{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+        @media(max-width:760px){
+          .sp-api .quick{grid-template-columns:minmax(0,1fr)}
+          .sp-api .hero{padding-top:40px}
+          .sp-api .wrap{width:calc(100% - 30px)}
+        }
+      `}</style>
     </div>
   );
 }

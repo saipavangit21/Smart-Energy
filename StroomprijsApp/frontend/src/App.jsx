@@ -88,7 +88,7 @@ export default function App() {
       if (a.getAttribute("data-external") === "true") return;
       e.preventDefault();
       window.history.pushState({}, "", href);
-      setPath(href.split("?")[0]);
+      setPath(href.split(/[?#]/)[0]);
     };
     document.addEventListener("click", onClick);
 
@@ -115,7 +115,7 @@ export default function App() {
 
   const navigate = useCallback((to) => {
     window.history.pushState({}, "", to);
-    setPath(to.split("?")[0]);
+    setPath(to.split(/[?#]/)[0]);
   }, []);
 
   // ── Hard-coded path matches ──────────────────────────────────
