@@ -391,9 +391,10 @@ export default function FleetAuditPage({ onNavigate }) {
         </div>
         <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
           <LangSwitcher />
-          <span style={{ fontSize: 13, color: C.muted }}>{L.navContact||"Questions?"} <a href="mailto:info@smartprice.be" style={{ color: C.blue, fontWeight: 600 }}>info@smartprice.be</a></span>
+          <span className="sp-fleet-nav-contact" style={{ fontSize: 13, color: C.muted }}>{L.navContact||"Questions?"} <a href="mailto:info@smartprice.be" style={{ color: C.blue, fontWeight: 600 }}>info@smartprice.be</a></span>
         </div>
       </nav>
+      <style>{`@media (max-width: 560px) { .sp-fleet-nav-contact { display: none; } }`}</style>
 
       <div style={{ maxWidth: 760, margin: "0 auto", padding: "40px 20px 80px" }}>
 
@@ -405,7 +406,7 @@ export default function FleetAuditPage({ onNavigate }) {
               <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: C.highlight, border: `1px solid ${C.blueBorder}`, borderRadius: 30, padding: "6px 16px", marginBottom: 20, fontSize: 13, color: C.badgeText, fontWeight: 700 }}>
                 🚗 {L.heroTitle||"Free Fleet Cost Audit Tool"}
               </div>
-              <h1 style={{ fontSize: 36, fontWeight: 900, lineHeight: 1.15, color: C.text, marginBottom: 16 }}>
+              <h1 style={{ fontSize: "clamp(26px, 7vw, 36px)", fontWeight: 900, lineHeight: 1.15, color: C.text, marginBottom: 16, overflowWrap: "break-word" }}>
                 {L.heroSub||"Is your company overpaying for employee EV reimbursements?"}
               </h1>
               <p style={{ fontSize: 17, color: C.muted, maxWidth: 560, margin: "0 auto", lineHeight: 1.7 }}>
@@ -448,7 +449,7 @@ export default function FleetAuditPage({ onNavigate }) {
             </div>
 
             {/* Form card */}
-            <div id="fleet-estimate" style={{ background: C.card, borderRadius: 20, border: `1px solid ${C.border}`, boxShadow: C.shadow, padding: "36px 40px", marginBottom: 24 }}>
+            <div id="fleet-estimate" style={{ scrollMarginTop: 70, background: C.card, borderRadius: 20, border: `1px solid ${C.border}`, boxShadow: C.shadow, padding: "36px 40px", marginBottom: 24 }}>
               <div style={{ fontSize: 13, fontWeight: 800, color: C.blue, textTransform: "uppercase", letterSpacing: 1, marginBottom: 28 }}>Your fleet details</div>
 
               <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
@@ -657,7 +658,7 @@ export default function FleetAuditPage({ onNavigate }) {
               <div style={{ fontSize: 15, opacity: 0.85, marginTop: 6 }}>{bulkAudit.overpayment >= 0 ? "more than EPEX-optimal cost" : "already below EPEX-optimal cost"} · {Math.abs(bulkAudit.overpaymentPct)}% of actual spend</div>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginBottom: 20 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 12, marginBottom: 20 }}>
               {[
                 { label: "Actually paid", value: fmtE(bulkAudit.totalActual), sub: `${bulkAudit.pricedCount} priced sessions`, color: C.red, icon: "💳" },
                 { label: "EPEX-equivalent cost", value: fmtE(bulkAudit.totalEpex), sub: `${fmt(bulkAudit.totalKwh)} kWh total`, color: C.green, icon: "⚡" },
@@ -747,7 +748,7 @@ export default function FleetAuditPage({ onNavigate }) {
             </div>
 
             {/* Breakdown cards */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginBottom: 20 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 12, marginBottom: 20 }}>
               {[
                 {
                   label: audit.isFleetCard ? "Current fleet card spend" : "Using CREG flat rate",
