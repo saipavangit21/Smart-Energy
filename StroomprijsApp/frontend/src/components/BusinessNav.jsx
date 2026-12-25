@@ -3,14 +3,23 @@
  * Shared header for /business, /session-calc and /fleet-audit.
  */
 import LangSwitcher from "./LangSwitcher";
+import { useLanguage } from "../context/LanguageContext";
+
+const LABELS = {
+  en: { business: "Savings estimate", session: "Session calculator", fleet: "Free fleet audit →" },
+  nl: { business: "Besparingsschatting", session: "Sessiecalculator", fleet: "Gratis vlootaudit →" },
+  fr: { business: "Estimation des économies", session: "Calculateur de session", fleet: "Audit de flotte gratuit →" },
+};
 
 const LINKS = [
-  { key: "business", href: "/business#calculator", label: "Savings estimate" },
-  { key: "session", href: "/session-calc", label: "Session calculator" },
-  { key: "fleet", href: "/fleet-audit", label: "Free fleet audit →", primary: true },
+  { key: "business", href: "/business#calculator" },
+  { key: "session", href: "/session-calc" },
+  { key: "fleet", href: "/fleet-audit", primary: true },
 ];
 
-export default function BusinessNav({ current, showLang = false }) {
+export default function BusinessNav({ current, showLang = true }) {
+  const { lang } = useLanguage();
+  const L = LABELS[lang] || LABELS.en;
   return (
     <header className="sp-bnav"><div className="sp-bnav-in">
       <a className="sp-bnav-brand" href={current === "business" ? "/" : "/business"}>⚡ SmartPrice <span>Business</span></a>
@@ -21,7 +30,7 @@ export default function BusinessNav({ current, showLang = false }) {
             href={current === "business" && l.key === "business" ? "#calculator" : l.href}
             className={[l.primary && "primary", current === l.key && "current"].filter(Boolean).join(" ")}
             aria-current={current === l.key ? "page" : undefined}>
-            {l.label}
+            {L[l.key]}
           </a>
         ))}
       </nav>

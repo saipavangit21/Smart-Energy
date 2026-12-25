@@ -89,6 +89,7 @@ export default function App() {
       e.preventDefault();
       window.history.pushState({}, "", href);
       setPath(href.split(/[?#]/)[0]);
+      if (!href.includes("#")) window.scrollTo(0, 0);
     };
     document.addEventListener("click", onClick);
 
@@ -116,6 +117,7 @@ export default function App() {
   const navigate = useCallback((to) => {
     window.history.pushState({}, "", to);
     setPath(to.split(/[?#]/)[0]);
+    if (!to.includes("#")) window.scrollTo(0, 0);
   }, []);
 
   // ── Hard-coded path matches ──────────────────────────────────

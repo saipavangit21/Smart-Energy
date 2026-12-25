@@ -247,19 +247,13 @@ export default function EvStationsPage({ onGetStarted, onOpenCalculator, onNavig
       .catch(() => {});
   }, []);
 
-  // Load Leaflet dynamically
+  // Load Leaflet once per visit and create the map once per mount
   useEffect(() => {
     if (typeof window === "undefined") return;
+    let cancelled = false;
 
-    // Load CSS first, then JS
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";
-    link.onload = () => {
-      const script = document.createElement("script");
-      script.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
-    script.crossOrigin = "anonymous";
-    script.onload = () => {
+    const initMap = () => {
+      if (cancelled || leafletRef.current || !mapRef.current || !window.L) return;
       const L = window.L;
       const map = L.map(mapRef.current, { center: [50.85, 4.35], zoom: 8, zoomControl: true });
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -269,10 +263,35 @@ export default function EvStationsPage({ onGetStarted, onOpenCalculator, onNavig
       leafletRef.current = map;
       setMapReady(true);
     };
-      document.head.appendChild(script);
+
+    if (!document.getElementById("leaflet-css")) {
+      const link = document.createElement("link");
+      link.id = "leaflet-css";
+      link.rel = "stylesheet";
+      link.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";
+      document.head.appendChild(link);
+    }
+    let script = null;
+    if (window.L) {
+      initMap();
+    } else {
+      script = document.getElementById("leaflet-js");
+      if (!script) {
+        script = document.createElement("script");
+        script.id = "leaflet-js";
+        script.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
+        script.crossOrigin = "anonymous";
+        document.head.appendChild(script);
+      }
+      script.addEventListener("load", initMap);
+    }
+
+    return () => {
+      cancelled = true;
+      if (script) script.removeEventListener("load", initMap);
+      if (leafletRef.current) { leafletRef.current.remove(); leafletRef.current = null; }
+      setMapReady(false);
     };
-    document.head.appendChild(link);
-    return () => { if (leafletRef.current) leafletRef.current.remove(); };
   }, []);
 
   // Load stations from Open Charge Map
