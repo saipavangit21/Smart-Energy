@@ -3,18 +3,15 @@
  * SmartPrice for Business — EV fleet charging cost page.
  */
 import { useState, useEffect } from "react";
+import BusinessNav from "../components/BusinessNav";
 
-export default function BusinessPage({ onNavigate }) {
-  // Internal links use this instead of a bare <a href> so clicking them swap
-  // content client-side (App.jsx's history.pushState router) instead of a
-  // full browser reload.
-  const navTo = (path) => (e) => { e?.preventDefault?.(); onNavigate?.(path); };
-
+export default function BusinessPage() {
   const [fleet, setFleet] = useState(20);
   const [km, setKm] = useState(1500);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    const target = window.location.hash && document.getElementById(window.location.hash.slice(1));
+    if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
     document.title = "SmartPrice for Business — EV Fleet Charging";
     let meta = document.querySelector('meta[name="description"]');
     if (!meta) { meta = document.createElement("meta"); meta.setAttribute("name", "description"); document.head.appendChild(meta); }
@@ -28,14 +25,7 @@ export default function BusinessPage({ onNavigate }) {
 
   return (
     <div className="sp-biz">
-      <header className="nav"><div className="wrap navin">
-        <a className="brand" href="/" onClick={navTo("/")}>⚡ SmartPrice <span>Business</span></a>
-        <nav className="links" aria-label="Main navigation">
-          <a href="#calculator">Savings estimate</a>
-          <a href="/session-calc" onClick={navTo("/session-calc")}>Session calculator</a>
-          <a className="primary" href="/fleet-audit" onClick={navTo("/fleet-audit")}>Free fleet audit →</a>
-        </nav>
-      </div></header>
+      <BusinessNav current="business" />
 
       <main>
         <section className="hero"><div className="wrap hero-in">
@@ -43,7 +33,7 @@ export default function BusinessPage({ onNavigate }) {
           <h1>Make EV charging costs easier to understand.</h1>
           <p>Compare charging sessions with hourly electricity prices, estimate your fleet's potential savings, and see whether a detailed reimbursement audit could help.</p>
           <div className="actions">
-            <a className="btn btn-light" href="/fleet-audit" onClick={navTo("/fleet-audit")}>Start the free fleet audit →</a>
+            <a className="btn btn-light" href="/fleet-audit">Start the free fleet audit →</a>
             <a className="btn btn-outline" href="#how-it-works">See how it works</a>
           </div>
         </div></section>
@@ -88,7 +78,7 @@ export default function BusinessPage({ onNavigate }) {
               <div className="amount">{currency.format(saving)}</div>
               <div>About {currency.format(perCar)} per vehicle / year</div>
               <p className="note">Planning estimate only. It uses a simplified per-kWh difference and does not guarantee savings or establish tax compliance. Request an audit for a review based on your situation.</p>
-              <a className="btn btn-green" href="/fleet-audit" onClick={navTo("/fleet-audit")}>Get a free fleet audit →</a>
+              <a className="btn btn-green" href="/fleet-audit">Get a free fleet audit →</a>
             </div>
           </div>
         </div></section>
@@ -100,8 +90,8 @@ export default function BusinessPage({ onNavigate }) {
             <p>Start with a self-serve tool, then ask for help when you need more detail.</p>
           </div>
           <div className="grid three">
-            <article className="card"><span className="icon">🧮</span><h3>Session calculator</h3><p>Review an individual charging session against the hourly EPEX reference.</p><a className="btn btn-green" href="/session-calc" onClick={navTo("/session-calc")}>Open calculator →</a></article>
-            <article className="card"><span className="icon">🚗</span><h3>Free fleet audit</h3><p>Get a quick estimate using fleet size and average monthly distance.</p><a className="btn btn-green" href="/fleet-audit" onClick={navTo("/fleet-audit")}>Start free audit →</a></article>
+            <article className="card"><span className="icon">🧮</span><h3>Session calculator</h3><p>Review an individual charging session against the hourly EPEX reference.</p><a className="btn btn-green" href="/session-calc">Open calculator →</a></article>
+            <article className="card"><span className="icon">🚗</span><h3>Free fleet audit</h3><p>Get a quick estimate using fleet size and average monthly distance.</p><a className="btn btn-green" href="/fleet-audit">Start free audit →</a></article>
             <article className="card"><span className="icon">📊</span><h3>Talk through your fleet</h3><p>Discuss whether a detailed review of your charging data is the right next step.</p><a className="btn btn-green" href="mailto:info@smartprice.be?subject=SmartPrice%20Business%20fleet%20audit">Contact SmartPrice →</a></article>
           </div>
         </div></section>
@@ -120,13 +110,13 @@ export default function BusinessPage({ onNavigate }) {
           <span className="pill">Start with the free tool</span>
           <h2>See what your fleet estimate shows.</h2>
           <p>Use the instant audit as a first look, then decide whether a detailed review would be useful.</p>
-          <a className="btn btn-light" href="/fleet-audit" onClick={navTo("/fleet-audit")}>Get the free fleet audit →</a>
+          <a className="btn btn-light" href="/fleet-audit">Get the free fleet audit →</a>
         </div></div></section>
       </main>
 
       <footer className="footer"><div className="wrap footerin">
         <span>© SmartPrice.be · Business</span>
-        <span><a href="/" onClick={navTo("/")}>Personal electricity prices</a> · <a href="mailto:info@smartprice.be">Contact</a></span>
+        <span><a href="/">Personal electricity prices</a> · <a href="mailto:info@smartprice.be">Contact</a></span>
       </div></footer>
 
       <style>{`
@@ -135,13 +125,6 @@ export default function BusinessPage({ onNavigate }) {
         .sp-biz{margin:0;background:var(--white);color:var(--ink);font:16px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
         .sp-biz a{color:inherit}.sp-biz button,.sp-biz input{font:inherit}
         .sp-biz .wrap{width:min(1120px,calc(100% - 40px));margin:auto}
-        .sp-biz .nav{position:sticky;top:0;z-index:5;background:#fffffff2;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-        .sp-biz .navin{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:9px 0}
-        .sp-biz .brand{font-weight:850;font-size:19px;text-decoration:none;white-space:nowrap}
-        .sp-biz .brand span{color:var(--blue)}
-        .sp-biz .links{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-        .sp-biz .links a{padding:9px 14px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:14px;font-weight:700}
-        .sp-biz .links .primary{background:var(--green);color:white;border-color:var(--green)}
         .sp-biz .hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 85% 15%,#2563eb 0,transparent 42%),linear-gradient(125deg,#0f172a,#172554 68%,#1e3a8a);color:white;padding:84px 0 74px}
         .sp-biz .hero:after{content:"";position:absolute;width:380px;height:380px;border:1px solid #ffffff20;border-radius:50%;right:-120px;bottom:-260px;box-shadow:0 0 0 45px #ffffff08,0 0 0 90px #ffffff06}
         .sp-biz .hero-in{position:relative;z-index:1;max-width:780px}
@@ -199,9 +182,6 @@ export default function BusinessPage({ onNavigate }) {
           .sp-biz .section{padding:56px 0}
           .sp-biz .three,.sp-biz .two,.sp-biz .calc{grid-template-columns:1fr}
           .sp-biz .calc{gap:16px}
-          .sp-biz .navin{align-items:flex-start}
-          .sp-biz .links{width:100%}
-          .sp-biz .links a{padding:8px 11px;font-size:13px}
         }
         @media(max-width:420px){
           .sp-biz .wrap{width:min(100% - 28px,1120px)}

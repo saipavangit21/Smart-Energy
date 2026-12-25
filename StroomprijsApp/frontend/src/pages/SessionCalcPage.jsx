@@ -7,7 +7,7 @@
  */
 import { useState, useEffect } from "react";
 import { useLanguage } from "../context/LanguageContext";
-import LangSwitcher from "../components/LangSwitcher";
+import BusinessNav from "../components/BusinessNav";
 
 const API = import.meta.env.VITE_API_URL || "https://api.smartprice.be";
 
@@ -115,18 +115,7 @@ export default function SessionCalcPage({ onNavigate }) {
   return (
     <div style={{ minHeight:"100vh", background:C.bg, fontFamily:"'DM Sans',system-ui,sans-serif", color:C.text }}>
 
-      {/* Nav */}
-      <nav style={{ background:C.card, borderBottom:`1px solid ${C.border}`, padding:"0 24px", height:60, display:"flex", alignItems:"center", justifyContent:"space-between", position:"sticky", top:0, zIndex:100, boxShadow:"0 1px 8px rgba(0,0,0,0.06)" }}>
-        <div style={{ display:"flex", alignItems:"center", gap:10, cursor:"pointer" }} onClick={() => onNavigate?.("/business")}>
-          <span style={{ fontSize:20 }}>⚡</span>
-          <span style={{ fontWeight:800, fontSize:16, color:C.primary }}>SmartPrice</span>
-          <span style={{ fontSize:12, color:"#1E40AF", fontWeight:800, background:"#EFF6FF", padding:"2px 10px", borderRadius:20, border:"1px solid rgba(30,64,175,0.2)" }}>Business</span>
-        </div>
-        <div style={{ display:"flex", alignItems:"center", gap:16 }}>
-          <LangSwitcher />
-          <a href="mailto:info@smartprice.be" style={{ fontSize:13, color:C.muted, textDecoration:"none" }}>info@smartprice.be</a>
-        </div>
-      </nav>
+      <BusinessNav current="session" showLang />
 
       <div style={{ maxWidth:860, margin:"0 auto", padding:"40px 20px 80px" }}>
 

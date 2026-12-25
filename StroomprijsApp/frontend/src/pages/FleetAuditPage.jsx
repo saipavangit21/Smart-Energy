@@ -6,7 +6,7 @@
  */
 import { useState, useEffect } from "react";
 import { useLanguage } from "../context/LanguageContext";
-import LangSwitcher  from "../components/LangSwitcher";
+import BusinessNav from "../components/BusinessNav";
 import FleetOffers from "../components/FleetOffers";
 
 const API = import.meta.env.VITE_API_URL || "https://api.smartprice.be";
@@ -382,19 +382,7 @@ export default function FleetAuditPage({ onNavigate }) {
   return (
     <div style={{ minHeight: "100vh", background: C.bg, fontFamily: "'DM Sans', system-ui, sans-serif", color: C.text }}>
 
-      {/* Nav */}
-      <nav style={{ background: C.card, borderBottom: `1px solid ${C.border}`, padding: "0 24px", height: 60, display: "flex", alignItems: "center", justifyContent: "space-between", position: "sticky", top: 0, zIndex: 100, boxShadow: "0 1px 8px rgba(0,0,0,0.06)" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }} onClick={() => onNavigate && onNavigate("/business")}>
-          <span style={{ fontSize: 22 }}>⚡</span>
-          <span style={{ fontWeight: 800, fontSize: 16, color: C.blue }}>SmartPrice</span>
-          <span style={{ fontSize: 12, color: C.badgeText, fontWeight: 800, background: C.highlight, padding: "2px 8px", borderRadius: 20, border: `1px solid ${C.blueBorder}` }}>Fleet</span>
-        </div>
-        <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
-          <LangSwitcher />
-          <span className="sp-fleet-nav-contact" style={{ fontSize: 13, color: C.muted }}>{L.navContact||"Questions?"} <a href="mailto:info@smartprice.be" style={{ color: C.blue, fontWeight: 600 }}>info@smartprice.be</a></span>
-        </div>
-      </nav>
-      <style>{`@media (max-width: 560px) { .sp-fleet-nav-contact { display: none; } }`}</style>
+      <BusinessNav current="fleet" showLang />
 
       <div style={{ maxWidth: 760, margin: "0 auto", padding: "40px 20px 80px" }}>
 
@@ -449,7 +437,7 @@ export default function FleetAuditPage({ onNavigate }) {
             </div>
 
             {/* Form card */}
-            <div id="fleet-estimate" style={{ scrollMarginTop: 70, background: C.card, borderRadius: 20, border: `1px solid ${C.border}`, boxShadow: C.shadow, padding: "36px 40px", marginBottom: 24 }}>
+            <div id="fleet-estimate" style={{ scrollMarginTop: 80, background: C.card, borderRadius: 20, border: `1px solid ${C.border}`, boxShadow: C.shadow, padding: "36px 40px", marginBottom: 24 }}>
               <div style={{ fontSize: 13, fontWeight: 800, color: C.blue, textTransform: "uppercase", letterSpacing: 1, marginBottom: 28 }}>Your fleet details</div>
 
               <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
