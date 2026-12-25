@@ -1,0 +1,80 @@
+.sp-fleet-offers {
+  margin: 0 0 28px;
+  padding: clamp(18px, 3.5vw, 28px);
+  border: 1px solid #dce5ef;
+  border-radius: 20px;
+  background: #f0f6ff;
+  color: #11243d;
+}
+.sp-offers-heading span {
+  color: #2456bc;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.sp-offers-heading h2 { margin: 5px 0; font-size: clamp(23px, 4vw, 30px); line-height: 1.2; }
+.sp-offers-heading p, .sp-offer-card p, .sp-offer-note { color: #52647a; }
+.sp-offers-heading p { margin: 0 0 18px; font-size: 14px; }
+.sp-offers-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.sp-offers-grid.sp-offers-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sp-offer-card {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border: 1px solid #dce5ef;
+  border-radius: 14px;
+  background: white;
+}
+.sp-offer-featured { border: 2px solid #147d54; padding: 15px; }
+.sp-offer-card h3, .sp-offer-form h3 { margin: 0; font-size: 17px; line-height: 1.3; }
+.sp-offer-price { margin-top: 10px; font-weight: 900; font-size: 30px; line-height: 1.2; }
+.sp-offer-card p { margin: 3px 0 8px; font-size: 12px; }
+.sp-offer-card ul { flex: 1; margin: 8px 0 16px; padding-left: 17px; font-size: 13px; color: #52647a; }
+.sp-offer-card li + li { margin-top: 5px; }
+.sp-offer-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #b9c9dc;
+  border-radius: 10px;
+  background: white;
+  color: #11243d;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+}
+.sp-offer-primary { border-color: #147d54; background: #147d54; color: white; }
+.sp-offer-action:focus-visible, .sp-offer-form input:focus-visible, .sp-offer-form select:focus-visible {
+  outline: 3px solid #68a4ef;
+  outline-offset: 2px;
+}
+.sp-offer-note { margin: 12px 0 0; font-size: 12px; line-height: 1.6; }
+.sp-offer-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid #dce5ef;
+  border-radius: 14px;
+  background: white;
+}
+.sp-offer-form label { display: grid; gap: 4px; font-size: 13px; font-weight: 700; }
+.sp-offer-form input, .sp-offer-form select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #b9c9dc;
+  border-radius: 8px;
+  background: white;
+  color: #11243d;
+  font: inherit;
+}
+.sp-offer-form .sp-offer-note { margin: 0; }
+@media (max-width: 620px) {
+  .sp-offers-grid, .sp-offers-grid.sp-offers-compact { grid-template-columns: 1fr; }
+}

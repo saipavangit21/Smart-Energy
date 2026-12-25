@@ -7,6 +7,7 @@
 import { useState, useEffect } from "react";
 import { useLanguage } from "../context/LanguageContext";
 import LangSwitcher  from "../components/LangSwitcher";
+import FleetOffers from "../components/FleetOffers";
 
 const API = import.meta.env.VITE_API_URL || "https://api.smartprice.be";
 
@@ -42,7 +43,7 @@ function fmt(n) { return n.toLocaleString("nl-BE", { minimumFractionDigits: 0, m
 function fmtE(n) { return `€${n.toLocaleString("nl-BE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; }
 
 export default function FleetAuditPage({ onNavigate }) {
-  const { tSection } = useLanguage();
+  const { tSection, lang } = useLanguage();
   const L = tSection("fleet");
 
   const [step, setStep]           = useState("form"); // form | results | done
@@ -412,6 +413,8 @@ export default function FleetAuditPage({ onNavigate }) {
               </p>
             </div>
 
+            <FleetOffers lang={lang} />
+
             {/* Trust bar */}
             <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap", marginBottom: 32 }}>
               {["✅ Based on real EPEX Spot Belgium data", "🔒 GDPR compliant", "⚡ Free — takes 60 seconds", "📄 Downloadable PDF report"].map(t => (
@@ -445,7 +448,7 @@ export default function FleetAuditPage({ onNavigate }) {
             </div>
 
             {/* Form card */}
-            <div style={{ background: C.card, borderRadius: 20, border: `1px solid ${C.border}`, boxShadow: C.shadow, padding: "36px 40px", marginBottom: 24 }}>
+            <div id="fleet-estimate" style={{ background: C.card, borderRadius: 20, border: `1px solid ${C.border}`, boxShadow: C.shadow, padding: "36px 40px", marginBottom: 24 }}>
               <div style={{ fontSize: 13, fontWeight: 800, color: C.blue, textTransform: "uppercase", letterSpacing: 1, marginBottom: 28 }}>Your fleet details</div>
 
               <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
@@ -885,6 +888,9 @@ export default function FleetAuditPage({ onNavigate }) {
           </div>
         )}
 
+        {(step === "results" || step === "downloading" || step === "bulk-results" || step === "bulk-done") && (
+          <FleetOffers lang={lang} initialFleetSize={audit?.fleetSize || fleetSize} compact />
+        )}
       </div>
 
       {/* Footer */}
