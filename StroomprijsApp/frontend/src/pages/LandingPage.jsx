@@ -138,7 +138,7 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
      a small inline card. The live-price block below stays put (it's the
      real-data anchor regardless of which scene is showing). */
   const heroScenes = [
-    { key: "home", pill: L.pillHome||"Home", path: "/", action: "auth",
+    { key: "home", pill: L.pillHome||"Home", path: "/home", action: "auth",
       headline: L.slide0Headline||"Use energy when it costs ", accentWord: L.slide0Accent||"less.",
       intro: L.slide0Intro||"See the cheapest hours, plan your EV charge, and understand what the changing electricity market means for your home.",
       cta: L.slide0Cta||"See today's prices" },
@@ -595,7 +595,7 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
             {/* Col 2 — Households */}
             <div>
               <div style={{fontSize:11,fontWeight:800,color:"rgba(255,255,255,0.35)",textTransform:"uppercase",letterSpacing:2,marginBottom:16}}>Households</div>
-              {[["Live electricity prices","/"],["EV Charge Planner","/"],["Price alerts","/"],["Compare suppliers","/calculator/electricity"],["Home Assistant (HACS)","/api-docs"]].map(([l,h])=>(
+              {[["Live electricity prices","/home"],["EV Charge Planner","/ev-charging-belgium"],["Price alerts","/home"],["Compare suppliers","/calculator/electricity"],["Home Assistant (HACS)","/api-docs"]].map(([l,h])=>(
                 <a key={l} href={h} style={{display:"block",color:"rgba(255,255,255,0.6)",textDecoration:"none",fontSize:13,fontWeight:500,marginBottom:10,lineHeight:1.4}}
                   onMouseEnter={e=>e.target.style.color="#fff"} onMouseLeave={e=>e.target.style.color="rgba(255,255,255,0.6)"}>{l}</a>
               ))}
@@ -611,7 +611,7 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
             {/* Col 4 — Company */}
             <div>
               <div style={{fontSize:11,fontWeight:800,color:"rgba(255,255,255,0.35)",textTransform:"uppercase",letterSpacing:2,marginBottom:16}}>Company</div>
-              {[["About SmartPrice.be","/"],["API for developers","/api-docs"],["EV charging Belgium","/ev-charging-belgium"],["P1 Smart Meter setup","/api-docs#fluvius"],["Privacy Policy","#privacy"],["info@smartprice.be","mailto:info@smartprice.be"]].map(([l,h])=>(
+              {[["About SmartPrice.be","/home"],["API for developers","/api-docs"],["EV charging Belgium","/ev-charging-belgium"],["P1 Smart Meter setup","/api-docs#fluvius"],["Privacy Policy","#privacy"],["info@smartprice.be","mailto:info@smartprice.be"]].map(([l,h])=>(
                 <a key={l} href={h}
                   onClick={l==="Privacy Policy"?e=>{e.preventDefault();window.dispatchEvent(new CustomEvent("showPrivacy"))}:undefined}
                   style={{display:"block",color:"rgba(255,255,255,0.6)",textDecoration:"none",fontSize:13,fontWeight:500,marginBottom:10,lineHeight:1.4}}

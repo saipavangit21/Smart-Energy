@@ -65,7 +65,7 @@ export default function ResetPasswordPage({ onDone }) {
             <div style={{ fontSize: 14, color: C.text, lineHeight: 1.6 }}>
               This reset link is missing its token. Please use the link from your email, or request a new one.
               <div style={{ marginTop: 20 }}>
-                <a href="/" style={{ color: C.green, fontWeight: 700, textDecoration: "none" }}>← Back to SmartPrice</a>
+                <a href="/home" style={{ color: C.green, fontWeight: 700, textDecoration: "none" }}>← Back to SmartPrice</a>
               </div>
             </div>
           ) : done ? (
@@ -75,7 +75,7 @@ export default function ResetPasswordPage({ onDone }) {
               <div style={{ fontSize: 13, color: C.muted, lineHeight: 1.6, marginBottom: 20 }}>
                 You're all set — sign in with your new password.
               </div>
-              <a href="/" style={{
+              <a href="/home" style={{
                 display: "inline-block", padding: "12px 28px", borderRadius: 50,
                 background: "linear-gradient(135deg, #059669, #0D9488)", color: "#fff",
                 fontWeight: 700, fontSize: 14, textDecoration: "none",

@@ -134,14 +134,14 @@ export default function EpexBelgiumPage({ onGetStarted, onOpenCalculator }) {
 
       {/* Nav */}
       <nav style={{ borderBottom: `1px solid ${C.border}`, padding: "14px 24px", display: "flex", justifyContent: "space-between", alignItems: "center", background: "rgba(6,11,20,0.9)", backdropFilter: "blur(20px)", position: "sticky", top: 0, zIndex: 50 }}>
-        <a href="/" style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none", color: C.text }}>
+        <a href="/home" style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none", color: C.text }}>
           <span style={{ fontSize: 20 }}>🇧🇪</span>
           <span style={{ fontSize: 16, fontWeight: 900, letterSpacing: "-0.5px" }}>SmartPrice</span>
           <span style={{ fontSize: 9, color: C.teal, background: "rgba(13,148,136,0.1)", border: "1px solid rgba(13,148,136,0.25)", borderRadius: 20, padding: "2px 8px", fontWeight: 700 }}>● LIVE</span>
         </a>
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
           <LangSwitcher />
-          <a href="/" onClick={e => { e.preventDefault(); onGetStarted(); }} style={{ padding: "8px 18px", borderRadius: 20, fontSize: 13, fontWeight: 700, background: `linear-gradient(135deg,${C.teal},#1A56A4)`, color: "#fff", textDecoration: "none", cursor: "pointer" }}>Dashboard →</a>
+          <a href="/home" onClick={e => { e.preventDefault(); onGetStarted(); }} style={{ padding: "8px 18px", borderRadius: 20, fontSize: 13, fontWeight: 700, background: `linear-gradient(135deg,${C.teal},#1A56A4)`, color: "#fff", textDecoration: "none", cursor: "pointer" }}>Dashboard →</a>
         </div>
       </nav>
 
@@ -262,7 +262,7 @@ export default function EpexBelgiumPage({ onGetStarted, onOpenCalculator }) {
 
         <div style={{ textAlign: "center", fontSize: 11, color: C.muted, paddingTop: 24, borderTop: `1px solid ${C.border}` }}>
           Data: Energy-Charts.info · Elia Open Data (CC BY 4.0) · Prices refresh every 15 min · Not financial advice
-          {" · "}<a href="/" style={{ color: C.teal }}>SmartPrice.be</a>
+          {" · "}<a href="/home" style={{ color: C.teal }}>SmartPrice.be</a>
         </div>
       </div>
     </div>

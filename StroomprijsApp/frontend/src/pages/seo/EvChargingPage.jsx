@@ -255,7 +255,7 @@ export default function EvChargingPage() {
   return (
     <div className="sp-ev">
       <header className="nav"><div className="wrap navin">
-        <a className="brand" href="/">⚡ SmartPrice <i>EV</i></a>
+        <a className="brand" href="/home">⚡ SmartPrice <i>EV</i></a>
         <nav className="navlinks" aria-label="Main navigation">
           <LangSwitcher />
           <a href="/ev-charging-stations-belgium">{T.navStations}</a>

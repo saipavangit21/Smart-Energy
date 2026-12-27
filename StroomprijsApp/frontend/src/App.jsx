@@ -56,7 +56,7 @@ export default function App() {
   useEffect(() => {
     if (!showAuth) return;
     const { prev, cur } = pathHist.current;
-    const src = cur === "/" && prev ? prev : cur || "/";
+    const src = (cur === "/" || cur === "/home") && prev ? prev : cur || "/";
     fetch(`${API}/api/track-event?e=auth_page_view&src=${encodeURIComponent(src)}`, { credentials: "include", keepalive: true }).catch(() => {});
   }, [showAuth]);
 
@@ -70,6 +70,12 @@ export default function App() {
       .then(d => { if (d.active) setStatusBanner(d); })
       .catch(() => {});
   }, []);
+
+  // "/" is the business page for visitors; "/home" is the household landing.
+  // Logged-in users have their dashboard at "/", so send /home there.
+  useEffect(() => {
+    if (user && path === "/home") { window.history.replaceState({}, "", "/"); setPath("/"); }
+  }, [user, path]);
 
   // Listen to browser back/forward
   useEffect(() => {
@@ -123,32 +129,26 @@ export default function App() {
   // ── Hard-coded path matches ──────────────────────────────────
   if (path === "/oauth/callback")  return <AuthCallback />;
   if (path === "/reset-password")  return <ResetPasswordPage />;
-  if (path === "/privacy")        return <PrivacyPolicy onClose={() => navigate("/")} />;
+  if (path === "/privacy")        return <PrivacyPolicy onClose={() => navigate("/home")} />;
   if (path === "/admin")          return <AdminDashboard />;
 
   // SEO pages
   if (path === "/epex-price-belgium" || path === "/belpex-price-today")
-    return <EpexBelgiumPage onGetStarted={() => navigate("/")} onOpenCalculator={(t) => navigate(`/calculator/${t}`)} />;
+    return <EpexBelgiumPage onGetStarted={() => navigate("/home")} onOpenCalculator={(t) => navigate(`/calculator/${t}`)} />;
   if (path === "/cheapest-electricity-hours-belgium")
-    return <CheapestHoursPage onGetStarted={() => navigate("/")} onOpenCalculator={(t) => navigate(`/calculator/${t}`)} />;
+    return <CheapestHoursPage onGetStarted={() => navigate("/home")} onOpenCalculator={(t) => navigate(`/calculator/${t}`)} />;
   if (path === "/api-docs")
-    return <ApiPage onGetStarted={() => { setShowAuth(true); navigate("/"); }} />;
+    return <ApiPage onGetStarted={() => { setShowAuth(true); navigate("/home"); }} />;
   if (path === "/ev-charging-stations-belgium")
-    return <EvStationsPage onGetStarted={() => { setShowAuth(true); navigate("/"); }} onOpenCalculator={(t) => navigate(`/calculator/${t}`)} onNavigate={navigate} />;
+    return <EvStationsPage onGetStarted={() => { setShowAuth(true); navigate("/home"); }} onOpenCalculator={(t) => navigate(`/calculator/${t}`)} onNavigate={navigate} />;
   if (path === "/ev-charging-belgium")
-    return <EvChargingPage onGetStarted={() => navigate("/")} onOpenCalculator={(t) => navigate(`/calculator/${t}`)} />;
+    return <EvChargingPage onGetStarted={() => navigate("/home")} onOpenCalculator={(t) => navigate(`/calculator/${t}`)} />;
   if (path === "/fleet-audit")
     return <FleetAuditPage onNavigate={navigate} />;
   if (path === "/session-calc")
     return <SessionCalcPage onNavigate={navigate} />;
   if (path === "/business")
     return <BusinessPage onNavigate={navigate} />;
-  if (path === "/home")
-    return <LandingPage
-      onGetStarted={() => { navigate("/"); if (!user) setShowAuth(true); }}
-      onOpenCalculator={(type = "electricity") => navigate(`/calculator/${type}`)}
-      onNavigate={navigate}
-    />;
   if (path === "/ev-companies")
     return <EvCompaniesPage onNavigate={navigate} />;
   if (showPrivacy)                return <PrivacyPolicy onClose={() => setShowPrivacy(false)} />;
@@ -205,7 +205,7 @@ export default function App() {
     return (
       <CalculatorPage
         isGuest={!user}
-        onBack={() => navigate("/")}
+        onBack={() => navigate("/home")}
         onSignIn={() => setShowAuth(true)}
       />
     );

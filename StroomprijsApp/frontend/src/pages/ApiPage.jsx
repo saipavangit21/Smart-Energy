@@ -211,7 +211,7 @@ export default function ApiPage({ onGetStarted }) {
   return (
     <div className="sp-api">
       <header className="nav"><div className="wrap navin">
-        <a className="brand" href="/">🇧🇪 SmartPrice <span>API</span></a>
+        <a className="brand" href="/home">🇧🇪 SmartPrice <span>API</span></a>
         <button type="button" className="button" onClick={onGetStarted}>Open dashboard →</button>
       </div></header>
 
