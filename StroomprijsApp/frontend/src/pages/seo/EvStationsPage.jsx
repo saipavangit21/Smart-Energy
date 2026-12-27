@@ -379,7 +379,7 @@ export default function EvStationsPage({ onGetStarted, onOpenCalculator, onNavig
 
       {/* Nav */}
       <nav style={{ borderBottom: `1px solid ${C.border}`, padding: "14px 24px", display: "flex", justifyContent: "space-between", alignItems: "center", background: "rgba(6,11,20,0.95)", backdropFilter: "blur(20px)", position: "sticky", top: 0, zIndex: 100 }}>
-        <a href="/home" style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none", color: C.text }}>
+        <a href="/" style={{ display: "flex", alignItems: "center", gap: 8, textDecoration: "none", color: C.text }}>
           <span style={{ fontSize: 20 }}>🇧🇪</span>
           <span style={{ fontSize: 16, fontWeight: 900, letterSpacing: "-0.5px" }}>SmartPrice</span>
           <span style={{ fontSize: 9, color: C.teal, background: "rgba(13,148,136,0.1)", border: "1px solid rgba(13,148,136,0.25)", borderRadius: 20, padding: "2px 8px", fontWeight: 700 }}>● LIVE</span>
@@ -387,7 +387,7 @@ export default function EvStationsPage({ onGetStarted, onOpenCalculator, onNavig
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <a href="/ev-charging-belgium" onClick={(e) => { e.preventDefault(); window.location.href = "/ev-charging-belgium"; }} style={{ fontSize: 12, color: C.muted, textDecoration: "none", padding: "6px 12px", display: "inline-block", cursor: "pointer" }}>⏰ Best times</a>
           <LangSwitcher />
-          <a href="/home" onClick={e => { e.preventDefault(); onGetStarted && onGetStarted(); }} style={{ padding: "8px 18px", borderRadius: 20, fontSize: 13, fontWeight: 700, background: `linear-gradient(135deg,${C.teal},#1A56A4)`, color: "#fff", textDecoration: "none" }}>Dashboard →</a>
+          <a href="/" onClick={e => { e.preventDefault(); onGetStarted && onGetStarted(); }} style={{ padding: "8px 18px", borderRadius: 20, fontSize: 13, fontWeight: 700, background: `linear-gradient(135deg,${C.teal},#1A56A4)`, color: "#fff", textDecoration: "none" }}>Dashboard →</a>
         </div>
       </nav>
 
@@ -781,7 +781,7 @@ export default function EvStationsPage({ onGetStarted, onOpenCalculator, onNavig
         <div style={{ textAlign: "center", fontSize: 11, color: C.muted, paddingTop: 24, borderTop: `1px solid ${C.border}` }}>
           Station data: <a href="https://openchargemap.org" target="_blank" rel="noopener noreferrer" style={{ color: C.teal }}>Open Charge Map</a> (CC BY-SA 3.0)
           {" · "}Price data: Energy-Charts.info · Elia Open Data (CC BY 4.0)
-          {" · "}<a href="/home" style={{ color: C.teal }}>SmartPrice.be</a>
+          {" · "}<a href="/" style={{ color: C.teal }}>SmartPrice.be</a>
         </div>
       </div>
     </div>

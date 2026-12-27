@@ -74,7 +74,7 @@ export default function EvCompaniesPage({ onNavigate }) {
 
       {/* ── NAV ───────────────────────────────────────────────── */}
       <nav style={{ background:C.card, borderBottom:`1px solid ${C.border}`, padding:"0 32px", height:64, display:"flex", alignItems:"center", justifyContent:"space-between", position:"sticky", top:0, zIndex:100, boxShadow:"0 1px 12px rgba(0,0,0,0.06)" }}>
-        <div style={{ display:"flex", alignItems:"center", gap:10, cursor:"pointer" }} onClick={()=>onNavigate?.("/home")}>
+        <div style={{ display:"flex", alignItems:"center", gap:10, cursor:"pointer" }} onClick={()=>onNavigate?.("/")}>
           <span style={{ fontSize:22 }}>🇧🇪</span>
           <span style={{ fontWeight:900, fontSize:17, color:C.text, letterSpacing:"-0.3px" }}>SmartPrice</span>
           <span style={{ fontSize:11, color:"#0891B2", fontWeight:800, background:"#ECFEFF", padding:"3px 12px", borderRadius:20, border:"1px solid rgba(8,145,178,0.25)" }}>EV Companies</span>
@@ -262,7 +262,7 @@ export default function EvCompaniesPage({ onNavigate }) {
       {/* ── FOOTER ────────────────────────────────────────────── */}
       <div style={{ background:"#0F172A", borderTop:"1px solid rgba(255,255,255,0.07)", padding:"32px", textAlign:"center" }}>
         <div style={{ fontSize:13, color:"rgba(255,255,255,0.4)", marginBottom:12 }}>
-          <a href="/home" style={{ color:"rgba(255,255,255,0.6)", textDecoration:"none", marginRight:20 }}>← Back to SmartPrice.be</a>
+          <a href="/" style={{ color:"rgba(255,255,255,0.6)", textDecoration:"none", marginRight:20 }}>← Back to SmartPrice.be</a>
           <a href="/business" style={{ color:"rgba(255,255,255,0.6)", textDecoration:"none", marginRight:20 }}>Business</a>
           <a href="/api-docs" style={{ color:"rgba(255,255,255,0.6)", textDecoration:"none" }}>API Docs</a>
         </div>

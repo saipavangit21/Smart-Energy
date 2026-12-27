@@ -115,14 +115,11 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
   /* state */
   const [prices,       setPrices]       = useState([]);
   const [scrolled,     setScrolled]     = useState(false);
-  const [openFaq,      setOpenFaq]      = useState(null);
   const [battPct,      setBattPct]      = useState(20);
   const [needByHour,   setNeedByHour]   = useState(7);
   const [chargerKw,    setChargerKw]    = useState(7.4);
   const [planResult,   setPlanResult]   = useState(null);
   const [hasSolar,     setHasSolar]     = useState(false);
-  const [leadEmail,    setLeadEmail]    = useState("");
-  const [leadState,    setLeadState]    = useState("idle");
   const [nlEmail,      setNlEmail]      = useState("");
   const [nlState,      setNlState]      = useState("idle");
   const [fluviusEmail, setFluviusEmail] = useState("");
@@ -132,45 +129,6 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
   const [fetchedAt,    setFetchedAt]    = useState(null);
   const [siteStats,    setSiteStats]    = useState(null);
   const [gasCurrent,   setGasCurrent]   = useState(null);
-
-  /* Hero scene rotation: the headline/badge/tagline area and the background
-     blobs both change per scene — electricity, EV, fleet, API — rather than
-     a small inline card. The live-price block below stays put (it's the
-     real-data anchor regardless of which scene is showing). */
-  const heroScenes = [
-    { key: "home", pill: L.pillHome||"Home", path: "/home", action: "auth",
-      headline: L.slide0Headline||"Use energy when it costs ", accentWord: L.slide0Accent||"less.",
-      intro: L.slide0Intro||"See the cheapest hours, plan your EV charge, and understand what the changing electricity market means for your home.",
-      cta: L.slide0Cta||"See today's prices" },
-    { key: "fleet", pill: L.pillFleet||"Fleet", path: "/business",
-      headline: L.slide3Headline||"See what your EV fleet could ", accentWord: L.slide3Accent||"save.",
-      intro: L.slide3Intro||"Compare charging and reimbursement costs with Belgian market prices using SmartPrice fleet tools.",
-      cta: L.slide3Cta||"Explore fleet tools" },
-    { key: "ev", pill: L.pillEv||"EV", path: "/ev-charging-belgium",
-      headline: L.slide1Headline||"Make every EV charge ", accentWord: L.slide1Accent||"count.",
-      intro: L.slide1Intro||"Find a cheaper charging window using your battery level, charger speed, and the time you need to leave.",
-      cta: L.slide1Cta||"Plan an EV charge" },
-    { key: "ha", pill: L.pillHA||"Home Assistant", path: "/api-docs",
-      headline: L.slide2Headline||"Put live prices into ", accentWord: L.slide2Accent||"Home Assistant.",
-      intro: L.slide2Intro||"Use SmartPrice sensors in your dashboard and automate appliances around Belgian electricity prices.",
-      cta: L.slide2Cta||"Set up Home Assistant" },
-    { key: "api", pill: L.pillApi||"API", path: "/ev-companies",
-      headline: L.slide4Headline||"Add price intelligence to ", accentWord: L.slide4Accent||"your product.",
-      intro: L.slide4Intro||"Use the public API to show charging apps, energy tools, and customer dashboards when electricity is cheapest.",
-      cta: L.slide4Cta||"Use the public API" },
-  ];
-  const [heroIdx, setHeroIdx]       = useState(0);
-  const [heroFading, setHeroFading] = useState(false);
-  const heroGoTo = (next) => {
-    setHeroFading(true);
-    setTimeout(() => { setHeroIdx(next); setHeroFading(false); }, 260);
-  };
-  useEffect(() => {
-    const t = setInterval(() => heroGoTo((heroIdx + 1) % heroScenes.length), 6500);
-    return () => clearInterval(t);
-  }, [heroIdx]);
-  const scene = heroScenes[heroIdx];
-  const goToSceneTarget = (s) => s.action === "auth" ? onGetStarted?.() : onNavigate?.(s.path);
 
   /* Real hourly bars for the price-preview card — today's prices, one per
      2h, scaled to today's own min/max (not fake sample data). */
@@ -283,12 +241,6 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
     } catch { setNlState("error"); }
   }
 
-  async function submitLead(e) {
-    e.preventDefault();
-    if (!leadEmail||leadState!=="idle") return;
-    setLeadState("loading");
-    try { const r=await fetch(`${API}/api/leads`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:leadEmail,source:"landing"})}); setLeadState(r.ok?"done":"error"); } catch { setLeadState("error"); }
-  }
   async function submitFluvius(e) {
     e.preventDefault();
     if (!fluviusEmail||fluviusState!=="idle") return;
@@ -304,10 +256,6 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
     {name:"Eneco",abbr:"EC",color:"#fff",bg:"#00A651"},
     {name:"Mega",abbr:"MG",color:"#fff",bg:"#7C3AED"},
     {name:"Octa+",abbr:"O+",color:"#fff",bg:"#F97316"},
-  ];
-
-  const faqs = [
-    {q:L.faq1Q,a:L.faq1A},{q:L.faq2Q,a:L.faq2A},{q:L.faq3Q,a:L.faq3A},{q:L.faq4Q,a:L.faq4A},
   ];
 
   /* ── TICKER DATA ────────────────────────────────────────────── */
@@ -334,26 +282,26 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
         borderBottom: scrolled ? `1px solid ${C.border}` : "none",
         boxShadow: scrolled ? "0 2px 20px rgba(0,0,0,0.08)" : "none",
         transition: "all 0.4s cubic-bezier(0.4,0,0.2,1)",
-        padding:"0 32px",height:68,display:"flex",alignItems:"center",justifyContent:"space-between",
+        padding:"0 clamp(14px,4vw,32px)",height:68,display:"flex",alignItems:"center",justifyContent:"space-between",
       }}>
         <div style={{display:"flex",alignItems:"center",gap:10}}>
-          <span style={{fontSize:24}}>🇧🇪</span>
+          <span className="sp-nav-flag" style={{fontSize:24}}>🇧🇪</span>
           <span style={{fontSize:18,fontWeight:900,letterSpacing:"-0.5px",color:scrolled?C.text:"#fff"}}>SmartPrice</span>
-          <span style={{fontSize:9,color:"#22C55E",background:scrolled?"rgba(34,197,94,0.1)":"rgba(255,255,255,0.15)",border:scrolled?"1px solid rgba(34,197,94,0.3)":"1px solid rgba(255,255,255,0.3)",borderRadius:20,padding:"2px 8px",fontWeight:700,animation:"sp-pulse 2s ease infinite"}}>● LIVE</span>
+          <span className="sp-nav-live" style={{fontSize:9,color:"#22C55E",background:scrolled?"rgba(34,197,94,0.1)":"rgba(255,255,255,0.15)",border:scrolled?"1px solid rgba(34,197,94,0.3)":"1px solid rgba(255,255,255,0.3)",borderRadius:20,padding:"2px 8px",fontWeight:700,animation:"sp-pulse 2s ease infinite"}}>● LIVE</span>
         </div>
         <div style={{display:"flex",gap:8,alignItems:"center"}}>
-          <ThemeSwitcher />
+          <span className="sp-nav-theme"><ThemeSwitcher /></span>
           <LangSwitcher />
-          <a href="/ev-charging-belgium" style={{padding:"7px 16px",borderRadius:20,fontSize:12,fontWeight:700,background:scrolled?"rgba(34,197,94,0.08)":"rgba(255,255,255,0.12)",border:scrolled?"1px solid rgba(34,197,94,0.2)":"1px solid rgba(255,255,255,0.25)",color:scrolled?C.primary:"#fff",textDecoration:"none"}}>{L.navEv||"🚗 EV"}</a>
-          <a href="/business" style={{padding:"7px 16px",borderRadius:20,fontSize:12,fontWeight:700,background:scrolled?(isDark?"rgba(30,64,175,0.15)":"#EFF6FF"):"rgba(255,255,255,0.12)",border:scrolled?"1px solid rgba(30,64,175,0.25)":"1px solid rgba(255,255,255,0.25)",color:scrolled?(isDark?"#93C5FD":"#1E40AF"):"#fff",textDecoration:"none"}}>{L.navBusiness||"🏢 Business"}</a>
-          <a href="/ev-companies" style={{padding:"7px 16px",borderRadius:20,fontSize:12,fontWeight:700,background:scrolled?"rgba(217,119,6,0.10)":"rgba(255,255,255,0.12)",border:scrolled?"1px solid rgba(217,119,6,0.3)":"1px solid rgba(255,255,255,0.25)",color:scrolled?"#D97706":"#fff",textDecoration:"none"}}>{L.navEvCo||"⚡ EV API"}</a>
-          <button onClick={onGetStarted} style={{padding:"9px 22px",borderRadius:20,fontSize:13,fontWeight:800,background:scrolled?"linear-gradient(135deg,#16A34A,#22C55E)":"rgba(255,255,255,0.2)",color:"#fff",border:scrolled?"none":"1px solid rgba(255,255,255,0.35)",cursor:"pointer",boxShadow:scrolled?"0 4px 16px rgba(22,163,74,0.3)":"none"}}>
+          <a className="sp-nav-extra" href="/ev-charging-belgium" style={{padding:"7px 16px",borderRadius:20,fontSize:12,fontWeight:700,background:scrolled?"rgba(34,197,94,0.08)":"rgba(255,255,255,0.12)",border:scrolled?"1px solid rgba(34,197,94,0.2)":"1px solid rgba(255,255,255,0.25)",color:scrolled?C.primary:"#fff",textDecoration:"none"}}>{L.navEv||"🚗 EV"}</a>
+          <a className="sp-nav-extra" href="/business" style={{padding:"7px 16px",borderRadius:20,fontSize:12,fontWeight:700,background:scrolled?(isDark?"rgba(30,64,175,0.15)":"#EFF6FF"):"rgba(255,255,255,0.12)",border:scrolled?"1px solid rgba(30,64,175,0.25)":"1px solid rgba(255,255,255,0.25)",color:scrolled?(isDark?"#93C5FD":"#1E40AF"):"#fff",textDecoration:"none"}}>{L.navBusiness||"🏢 Business"}</a>
+          <a className="sp-nav-extra" href="/ev-companies" style={{padding:"7px 16px",borderRadius:20,fontSize:12,fontWeight:700,background:scrolled?"rgba(217,119,6,0.10)":"rgba(255,255,255,0.12)",border:scrolled?"1px solid rgba(217,119,6,0.3)":"1px solid rgba(255,255,255,0.25)",color:scrolled?"#D97706":"#fff",textDecoration:"none"}}>{L.navEvCo||"⚡ EV API"}</a>
+          <button className="sp-nav-dash" onClick={onGetStarted} style={{padding:"9px 22px",borderRadius:20,fontSize:13,fontWeight:800,background:scrolled?"linear-gradient(135deg,#16A34A,#22C55E)":"rgba(255,255,255,0.2)",color:"#fff",border:scrolled?"none":"1px solid rgba(255,255,255,0.35)",cursor:"pointer",boxShadow:scrolled?"0 4px 16px rgba(22,163,74,0.3)":"none"}}>
             {L.navDashboard||"Dashboard →"}
           </button>
         </div>
       </nav>
 
-      {/* ── HERO — dark gradient, rotating scene on the left, live price demo on the right ── */}
+      {/* ── HERO — dark gradient, household copy on the left, live price card on the right ── */}
       <div className="sp-hero sp-hero-v2" style={{minHeight:"100vh",display:"flex",alignItems:"center",padding:"104px 32px 64px",position:"relative",overflow:"hidden"}}>
 
         {/* Decorative floating glow */}
@@ -362,31 +310,26 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
 
         <div className="sp-hero-grid" style={{width:"min(1200px,100%)",margin:"0 auto",display:"grid",gridTemplateColumns:"1.04fr 0.96fr",gap:64,alignItems:"center",position:"relative",zIndex:1}}>
 
-          {/* ── Left: rotating copy ── */}
+          {/* ── Left: household copy ── */}
           <div className="sp-hero-copy">
             <div style={{display:"flex",alignItems:"center",gap:9,color:"#62E0A2",fontSize:11,fontWeight:800,letterSpacing:"1.8px",textTransform:"uppercase"}}>
               <span style={{width:7,height:7,borderRadius:"50%",background:"#62E0A2",boxShadow:"0 0 15px #62E0A2"}} />
               {L.heroEyebrow||"Belgium · Day-ahead electricity"}
             </div>
 
-            <div
-              onClick={() => goToSceneTarget(scene)}
-              style={{ opacity: heroFading ? 0 : 1, transition: "opacity 0.26s ease", cursor: "pointer" }}
-            >
-              <h1 style={{fontSize:"clamp(38px,5.2vw,62px)",fontWeight:900,lineHeight:1.05,letterSpacing:"-2px",margin:"18px 0 16px",maxWidth:600,color:"#fff"}}>
-                {scene.headline}<span style={{color:"#62E0A2"}}>{scene.accentWord}</span>
-              </h1>
-              <p style={{maxWidth:480,color:"rgba(255,255,255,0.65)",fontSize:16,lineHeight:1.7,margin:"0 0 24px"}}>
-                {scene.intro}
-              </p>
-            </div>
+            <h1 style={{fontSize:"clamp(38px,5.2vw,62px)",fontWeight:900,lineHeight:1.05,letterSpacing:"-2px",margin:"18px 0 16px",maxWidth:600,color:"#fff"}}>
+              {L.slide0Headline||"Use energy when it costs "}<span style={{color:"#62E0A2"}}>{L.slide0Accent||"less."}</span>
+            </h1>
+            <p style={{maxWidth:480,color:"rgba(255,255,255,0.65)",fontSize:16,lineHeight:1.7,margin:"0 0 24px"}}>
+              {L.slide0Intro||"See the cheapest hours, plan your EV charge, and understand what the changing electricity market means for your home."}
+            </p>
 
-            <div style={{display:"flex",alignItems:"center",gap:16,flexWrap:"wrap"}}>
-              <a href={scene.path} onClick={e=>{e.preventDefault();goToSceneTarget(scene);}} style={{background:"#62E0A2",color:"#082017",fontWeight:800,borderRadius:10,padding:"13px 18px",display:"inline-flex",alignItems:"center",gap:9,textDecoration:"none",fontSize:15}}>
-                {scene.cta} <span aria-hidden="true">→</span>
-              </a>
-              <a href="#sp-products" onClick={e=>{e.preventDefault();document.getElementById("sp-products")?.scrollIntoView({behavior:"smooth"});}} style={{color:"#d6e0dd",fontSize:14,fontWeight:650,textDecoration:"none"}}>
-                {L.heroScrollLink||"Choose what you need ↓"}
+            <div style={{display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}}>
+              <button onClick={onGetStarted} style={{background:"#62E0A2",color:"#082017",fontWeight:800,borderRadius:10,padding:"13px 18px",display:"inline-flex",alignItems:"center",gap:9,border:"none",cursor:"pointer",fontSize:15,fontFamily:"inherit"}}>
+                {L.slide0Cta||"See today's prices"} <span aria-hidden="true">→</span>
+              </button>
+              <a href="/business" style={{color:"#fff",fontWeight:750,borderRadius:10,padding:"12px 17px",border:"1px solid rgba(255,255,255,0.3)",background:"rgba(255,255,255,0.06)",textDecoration:"none",fontSize:15}}>
+                {L.heroBusinessCta||"For business →"}
               </a>
             </div>
 
@@ -396,15 +339,6 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
               <span style={{borderLeft:"1px solid rgba(255,255,255,0.11)",paddingLeft:20}}><strong style={{color:"#f5f8f6",fontSize:14}}>{L.proofRefreshLabel||"15 min"}</strong> {L.proofRefreshSub||"market refresh"}</span>
             </div>
 
-            <div style={{display:"flex",alignItems:"center",gap:8,marginTop:25,flexWrap:"wrap"}}>
-              <span style={{fontSize:10,textTransform:"uppercase",letterSpacing:"1.8px",color:"#90a29e",marginRight:3}}>{L.heroYourUse||"Your use"}</span>
-              {heroScenes.map((s,i)=>(
-                <button key={s.key} onClick={()=>heroGoTo(i)} aria-pressed={i===heroIdx}
-                  style={{border:`1px solid ${i===heroIdx?"rgba(98,224,162,0.55)":"rgba(255,255,255,0.11)"}`,borderRadius:999,color:i===heroIdx?"#62E0A2":"#c5d0ce",background:i===heroIdx?"rgba(98,224,162,0.1)":"transparent",padding:"8px 12px",fontSize:11,fontFamily:"inherit",cursor:"pointer"}}>
-                  {s.pill}
-                </button>
-              ))}
-            </div>
           </div>
 
           {/* ── Right: live price demo card ── */}
@@ -474,16 +408,16 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
           <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(200px,1fr))",gap:14}}>
             {[
               { kicker:L.opt1Kicker||"01 · Household", title:L.opt1Title||"Check prices", desc:L.opt1Desc||"See today's prices and find the next cheaper hour for everyday energy use.", cta:L.opt1Cta||"Open price dashboard →", onClick:onGetStarted },
+              { kicker:L.opt4Kicker||"04 · Fleets", title:L.opt4Title||"Review fleet costs", desc:L.opt4Desc||"Explore EV reimbursement and fleet audit tools for Belgian businesses.", cta:L.opt4Cta||"Open business tools →", path:"/business" },
               { kicker:L.opt2Kicker||"02 · EV drivers", title:L.opt2Title||"Plan a charge", desc:L.opt2Desc||"Compare charging windows and estimate the cost for your car.", cta:L.opt2Cta||"Open EV planner →", path:"/ev-charging-belgium" },
               { kicker:L.opt3Kicker||"03 · Home Assistant", title:L.opt3Title||"Automate at home", desc:L.opt3Desc||"Add SmartPrice sensors and use price levels in your own automations.", cta:L.opt3Cta||"See HACS setup →", path:"/api-docs" },
-              { kicker:L.opt4Kicker||"04 · Fleets", title:L.opt4Title||"Review fleet costs", desc:L.opt4Desc||"Explore EV reimbursement and fleet audit tools for Belgian businesses.", cta:L.opt4Cta||"Open business tools →", path:"/business" },
               { kicker:L.opt5Kicker||"05 · Developers", title:L.opt5Title||"Build with prices", desc:L.opt5Desc||"Bring public Belgian electricity price data into your product or service.", cta:L.opt5Cta||"Explore API options →", path:"/ev-companies" },
             ].map((o,i)=>(
               <div key={i} className="sp-animate sp-option-card" style={{transitionDelay:`${i*0.06}s`,minHeight:178,border:`1px solid ${isDark?C.border:"#dfe8e2"}`,borderRadius:15,padding:20,background:isDark?C.card:"#fff",display:"flex",flexDirection:"column",cursor:"pointer",transition:"transform 0.18s,border-color 0.18s,box-shadow 0.18s"}}
                 onClick={()=>o.onClick?o.onClick():onNavigate?.(o.path)}
                 onMouseEnter={e=>{e.currentTarget.style.transform="translateY(-3px)";e.currentTarget.style.boxShadow="0 12px 30px rgba(22,79,49,0.09)";}}
                 onMouseLeave={e=>{e.currentTarget.style.transform="";e.currentTarget.style.boxShadow="none";}}>
-                <span style={{fontSize:10,color:"#178455",letterSpacing:"0.11em",textTransform:"uppercase",fontWeight:800}}>{o.kicker}</span>
+                <span style={{fontSize:10,color:"#178455",letterSpacing:"0.11em",textTransform:"uppercase",fontWeight:800}}>{o.kicker.replace(/^\d+\s*·\s*/, "")}</span>
                 <h3 style={{margin:"11px 0 7px",fontSize:17,letterSpacing:"-0.03em",color:C.text}}>{o.title}</h3>
                 <p style={{margin:0,color:C.muted,fontSize:12,lineHeight:1.55,flex:1}}>{o.desc}</p>
                 <span style={{marginTop:15,fontSize:12,fontWeight:750,color:"#168256"}}>{o.cta}</span>
@@ -497,135 +431,20 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
         </div>
       </div>
 
-        {/* ── EMAIL ALERTS BAR ─────────────────────────────────────── */}
-        <div style={{maxWidth:1200,margin:"0 auto",padding:"0 32px 48px"}}>
-          <div className="sp-animate sp-card-enterprise" style={{borderRadius:20,padding:"28px 32px"}}>
-            {leadState==="done" ? (
-              <div style={{display:"flex",gap:16,alignItems:"center"}}>
-                <span style={{fontSize:32}}>✅</span>
-                <div>
-                  <div style={{fontSize:16,fontWeight:800,color:C.primary,marginBottom:4}}>{L.alertDoneTitle||"You're on the list!"}</div>
-                  <div style={{fontSize:13,color:C.muted}}>{L.alertDoneSub||"Daily alert at 13:00 · No spam · Unsubscribe anytime"}</div>
-                </div>
-              </div>
-            ) : (
-              <div style={{display:"flex",gap:20,flexWrap:"wrap",alignItems:"center"}}>
-                <div style={{flex:"1 1 240px"}}>
-                  <div style={{fontSize:11,color:C.primary,fontWeight:800,textTransform:"uppercase",letterSpacing:"1px",marginBottom:6}}>🔔 {L.alertBarLabel||"Free daily price alerts"}</div>
-                  <div style={{fontSize:17,fontWeight:800,color:C.text}}>{L.alertBarTitle||"Get notified when the cheapest window opens"}</div>
-                  <div style={{fontSize:12,color:C.muted,marginTop:4}}>{L.alertBarSub||"Every day at 13:00 · No spam · Unsubscribe anytime"}</div>
-                </div>
-                <form onSubmit={submitLead} style={{display:"flex",gap:10,flexWrap:"wrap",flex:"1 1 320px"}}>
-                  <input type="email" required placeholder="your@email.com" value={leadEmail} onChange={e=>setLeadEmail(e.target.value)}
-                    style={{flex:1,minWidth:180,padding:"12px 18px",borderRadius:24,fontSize:14,background:C.bg,border:`1.5px solid ${C.border}`,color:C.text,outline:"none",fontFamily:"inherit",transition:"border 0.2s"}}
-                    onFocus={e=>e.target.style.border=`1.5px solid ${C.primary}`}
-                    onBlur={e=>e.target.style.border=`1.5px solid ${C.border}`}/>
-                  <button type="submit" disabled={leadState==="loading"} className="sp-cta-green-solid" style={{opacity:leadState==="loading"?0.7:1,fontSize:13,padding:"12px 24px"}}>
-                    {leadState==="loading"?"…":(L.alertBarCta||"Notify me →")}
-                  </button>
-                </form>
-              </div>
-            )}
-          </div>
+      {/* ── FOOTER (compact) ─────────────────────────────────────── */}
+      <footer style={{background:isDark?"#0A1220":"#0F172A",borderTop:"1px solid rgba(255,255,255,0.07)",padding:"28px 32px"}}>
+        <div style={{maxWidth:1140,margin:"0 auto",display:"flex",justifyContent:"space-between",alignItems:"center",gap:"14px 28px",flexWrap:"wrap"}}>
+          <div style={{fontSize:18,fontWeight:900,color:"#fff",letterSpacing:"-0.5px"}}>SmartPrice<span style={{color:"#22C55E"}}>.be</span></div>
+          <nav style={{display:"flex",gap:"8px 20px",flexWrap:"wrap"}}>
+            {[["Business","/business"],["EV charging","/ev-charging-belgium"],["Compare suppliers","/calculator/electricity"],["API","/api-docs"],["Privacy","#privacy"],["info@smartprice.be","mailto:info@smartprice.be"]].map(([l,h])=>(
+              <a key={l} href={h}
+                onClick={h==="#privacy"?e=>{e.preventDefault();window.dispatchEvent(new CustomEvent("showPrivacy"))}:undefined}
+                style={{color:"rgba(255,255,255,0.65)",textDecoration:"none",fontSize:13,fontWeight:500}}>{l}</a>
+            ))}
+          </nav>
         </div>
-        {/* ── FAQ ─────────────────────────────────────────────────── */}
-        <div style={{maxWidth:800,margin:"0 auto",padding:"0 32px 56px"}}>
-          <div className="sp-animate" style={{textAlign:"center",marginBottom:36}}>
-            <div style={{fontSize:11,fontWeight:800,color:C.primary,textTransform:"uppercase",letterSpacing:3,marginBottom:14}}>FAQ</div>
-            <h2 style={{fontSize:"clamp(26px,4vw,42px)",fontWeight:900,color:C.text,letterSpacing:"-1px"}}>Frequently asked questions</h2>
-          </div>
-          {faqs.filter(f=>f.q).map((f,i)=>(
-            <div key={i} className="sp-animate" style={{transitionDelay:`${i*0.07}s`}} onClick={()=>setOpenFaq(openFaq===i?null:i)}>
-              <div style={{background:openFaq===i?"rgba(22,163,74,0.03)":C.card,border:`1px solid ${openFaq===i?"rgba(22,163,74,0.3)":C.border}`,borderRadius:16,overflow:"hidden",cursor:"pointer",marginBottom:10,transition:"all 0.3s",boxShadow:C.shadow}}>
-                <div style={{padding:"18px 24px",fontSize:16,fontWeight:700,display:"flex",justifyContent:"space-between",alignItems:"center",color:openFaq===i?C.primary:C.text}}>
-                  {f.q}
-                  <span style={{color:C.primary,fontSize:24,fontWeight:300,flexShrink:0,marginLeft:20,transform:openFaq===i?"rotate(45deg)":"none",transition:"transform 0.3s",display:"inline-block"}}>+</span>
-                </div>
-                {openFaq===i&&<div style={{padding:"0 24px 20px",fontSize:14,color:C.muted,lineHeight:1.85,borderTop:`1px solid rgba(22,163,74,0.1)`}}><div style={{paddingTop:14}}>{f.a}</div></div>}
-              </div>
-            </div>
-          ))}
-        </div>
-
-      {/* ── CTA STRIP ─────────────────────────────────────────────── */}
-      <div style={{position:"relative",overflow:"hidden",background:isDark?"linear-gradient(135deg,#0D1F3C 0%,#0F2A1E 100%)":"linear-gradient(135deg,#EFF6FF 0%,#F0FDF4 100%)",borderTop:`1px solid ${isDark?"rgba(255,255,255,0.07)":"rgba(0,0,0,0.07)"}`,borderBottom:`1px solid ${isDark?"rgba(255,255,255,0.07)":"rgba(0,0,0,0.07)"}`}}>
-        {/* Decorative chevrons */}
-        {[220,280,340].map(right=>(
-          <div key={right} style={{position:"absolute",top:0,right:right,height:"100%",width:48,borderRight:`2px solid ${isDark?"rgba(255,255,255,0.04)":"rgba(0,0,0,0.05)"}`,transform:"skewX(-18deg)",pointerEvents:"none"}} />
-        ))}
-        <div style={{maxWidth:1100,margin:"0 auto",padding:"36px 40px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:32,flexWrap:"wrap",position:"relative",zIndex:1}}>
-          <div style={{flex:1,minWidth:260}}>
-            <div style={{fontSize:"clamp(20px,2.5vw,28px)",fontWeight:900,color:isDark?"#F1F5F9":"#0F172A",letterSpacing:"-0.5px",marginBottom:8,lineHeight:1.2}}>
-              {L.ctaStripTitle||"Ready to charge smart?"}
-            </div>
-            <div style={{fontSize:15,color:isDark?"rgba(255,255,255,0.6)":"#475569",lineHeight:1.6}}>
-              {L.ctaStripSub||"See Belgium's cheapest electricity hour — free, no account needed."}
-            </div>
-          </div>
-          <a href="/business" style={{flexShrink:0,display:"inline-block",textDecoration:"none",background:"linear-gradient(135deg,#1E40AF,#2563EB)",color:"#fff",padding:"14px 32px",borderRadius:40,fontWeight:800,fontSize:15,boxShadow:"0 6px 24px rgba(37,99,235,0.35)",whiteSpace:"nowrap",transition:"transform 0.15s,box-shadow 0.15s"}}
-            onMouseEnter={e=>{e.currentTarget.style.transform="translateY(-2px)";e.currentTarget.style.boxShadow="0 10px 32px rgba(37,99,235,0.45)";}}
-            onMouseLeave={e=>{e.currentTarget.style.transform="";e.currentTarget.style.boxShadow="0 6px 24px rgba(37,99,235,0.35)";}}>
-            {L.ctaStripBtn||"Free Fleet Audit →"}
-          </a>
-        </div>
-      </div>
-
-      {/* ── FOOTER ────────────────────────────────────────────────── */}
-      <div style={{background:isDark?"#0A1220":"#0F172A",borderTop:`1px solid rgba(255,255,255,0.07)`,padding:"56px 32px 32px"}}>
-        <div style={{maxWidth:1100,margin:"0 auto"}}>
-          {/* 4-column grid */}
-          <div style={{display:"grid",gridTemplateColumns:"2fr 1fr 1fr 1fr",gap:48,marginBottom:48,flexWrap:"wrap"}}>
-            {/* Col 1 — brand */}
-            <div>
-              <div style={{fontSize:22,fontWeight:900,color:"#fff",letterSpacing:"-0.5px",marginBottom:10}}>SmartPrice<span style={{color:"#22C55E"}}>.be</span></div>
-              <div style={{fontSize:13,color:"rgba(255,255,255,0.5)",lineHeight:1.75,marginBottom:24,maxWidth:240}}>Live EPEX Spot electricity prices for Belgium — free for households, EV drivers, and company fleets.</div>
-              <div style={{display:"flex",gap:10}}>
-                {[
-                  {label:"f",color:"#1877F2",href:"https://www.facebook.com/profile.php?id=61591589255351"},
-                  {label:"in",color:"#0A66C2",href:"https://www.linkedin.com/company/smartpricebe"},
-                  {label:"💬",color:"#25D366",href:`https://wa.me/?text=${encodeURIComponent("⚡ SmartPrice.be — live EPEX prices + cheapest EV charging window for Belgium. Free. https://smartprice.be")}`},
-                ].map(s=>(
-                  <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer"
-                    style={{width:36,height:36,borderRadius:10,background:`${s.color}18`,border:`1px solid ${s.color}30`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:14,fontWeight:900,color:s.color,textDecoration:"none"}}>
-                    {s.label}
-                  </a>
-                ))}
-              </div>
-            </div>
-            {/* Col 2 — Households */}
-            <div>
-              <div style={{fontSize:11,fontWeight:800,color:"rgba(255,255,255,0.35)",textTransform:"uppercase",letterSpacing:2,marginBottom:16}}>Households</div>
-              {[["Live electricity prices","/home"],["EV Charge Planner","/ev-charging-belgium"],["Price alerts","/home"],["Compare suppliers","/calculator/electricity"],["Home Assistant (HACS)","/api-docs"]].map(([l,h])=>(
-                <a key={l} href={h} style={{display:"block",color:"rgba(255,255,255,0.6)",textDecoration:"none",fontSize:13,fontWeight:500,marginBottom:10,lineHeight:1.4}}
-                  onMouseEnter={e=>e.target.style.color="#fff"} onMouseLeave={e=>e.target.style.color="rgba(255,255,255,0.6)"}>{l}</a>
-              ))}
-            </div>
-            {/* Col 3 — Business */}
-            <div>
-              <div style={{fontSize:11,fontWeight:800,color:"rgba(255,255,255,0.35)",textTransform:"uppercase",letterSpacing:2,marginBottom:16}}>Business</div>
-              {[["Fleet Audit (free)","/business"],["Fleet Audit Tool","/fleet-audit"],["CIR 92 compliance","/business"],["EV Reimbursement","/business"],["Contact us","mailto:info@smartprice.be"]].map(([l,h])=>(
-                <a key={l} href={h} style={{display:"block",color:"rgba(255,255,255,0.6)",textDecoration:"none",fontSize:13,fontWeight:500,marginBottom:10,lineHeight:1.4}}
-                  onMouseEnter={e=>e.target.style.color="#fff"} onMouseLeave={e=>e.target.style.color="rgba(255,255,255,0.6)"}>{l}</a>
-              ))}
-            </div>
-            {/* Col 4 — Company */}
-            <div>
-              <div style={{fontSize:11,fontWeight:800,color:"rgba(255,255,255,0.35)",textTransform:"uppercase",letterSpacing:2,marginBottom:16}}>Company</div>
-              {[["About SmartPrice.be","/home"],["API for developers","/api-docs"],["EV charging Belgium","/ev-charging-belgium"],["P1 Smart Meter setup","/api-docs#fluvius"],["Privacy Policy","#privacy"],["info@smartprice.be","mailto:info@smartprice.be"]].map(([l,h])=>(
-                <a key={l} href={h}
-                  onClick={l==="Privacy Policy"?e=>{e.preventDefault();window.dispatchEvent(new CustomEvent("showPrivacy"))}:undefined}
-                  style={{display:"block",color:"rgba(255,255,255,0.6)",textDecoration:"none",fontSize:13,fontWeight:500,marginBottom:10,lineHeight:1.4}}
-                  onMouseEnter={e=>e.target.style.color="#fff"} onMouseLeave={e=>e.target.style.color="rgba(255,255,255,0.6)"}>{l}</a>
-              ))}
-            </div>
-          </div>
-          {/* Bottom bar */}
-          <div style={{borderTop:"1px solid rgba(255,255,255,0.07)",paddingTop:24,display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:12}}>
-            <div style={{fontSize:11,color:"rgba(255,255,255,0.3)"}}>© 2026 SmartPrice.be · Data: Energy-Charts.info · Elia Open Data (CC BY 4.0) · Updated every 15 min</div>
-            <div style={{fontSize:11,color:"rgba(255,255,255,0.3)"}}>🇧🇪 Built for Belgium</div>
-          </div>
-        </div>
-      </div>
+        <div style={{maxWidth:1140,margin:"16px auto 0",fontSize:11,color:"rgba(255,255,255,0.35)"}}>© 2026 SmartPrice.be · Data: Energy-Charts.info · Elia Open Data (CC BY 4.0) · Updated every 15 min</div>
+      </footer>
 
       {/* ── GLOBAL STYLES + ANIMATIONS ────────────────────────────── */}
       <style>{`
@@ -887,6 +706,17 @@ export default function LandingPage({ onGetStarted, onOpenCalculator, onNavigate
         }
         @media (max-width: 640px) {
           .sp-hero-v2 { padding: 88px 18px 40px; }
+        }
+        /* Phones: keep the top bar to logo, theme, language and Dashboard */
+        @media (max-width: 760px) {
+          .sp-nav-extra { display: none !important; }
+        }
+        @media (max-width: 520px) {
+          .sp-nav-live, .sp-nav-theme { display: none !important; }
+          .sp-nav-dash { padding: 8px 12px !important; white-space: nowrap; }
+        }
+        @media (max-width: 380px) {
+          .sp-nav-flag { display: none !important; }
         }
 
         /* Options grid already auto-fits via inline grid-template-columns */

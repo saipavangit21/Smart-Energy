@@ -181,7 +181,7 @@ export default function BusinessPage() {
 
       <footer className="footer"><div className="wrap footerin">
         <span>© SmartPrice.be · Business</span>
-        <span><a href="/home">{T.personal}</a> · <a href="mailto:info@smartprice.be">info@smartprice.be</a></span>
+        <span><a href="/">{T.personal}</a> · <a href="mailto:info@smartprice.be">info@smartprice.be</a></span>
       </div></footer>
 
       <style>{`
