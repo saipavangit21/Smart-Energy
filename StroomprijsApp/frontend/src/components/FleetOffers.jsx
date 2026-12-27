@@ -3,7 +3,7 @@ import "./FleetOffers.css";
 
 const copy = {
   en: {
-    label: "Fleet services", title: "Choose your next step", intro: "Start with the free estimate or request a reviewed report for your fleet.",
+    label: "Business services", title: "EV fleet charging reports", intro: "Use the free estimate for a first look. For a closer review of your company's charging records, request a one-time or monthly report.",
     free: "Free estimate", freeScope: "Self service", freeItems: ["Initial cost comparison", "Fleet inputs and assumptions", "Free printable audit"], freeAction: "Use free estimate",
     report: "Reviewed fleet report", reportScope: "One time · up to 25 vehicles", reportItems: ["Review of supplied charging records", "Cost breakdown and assumptions", "Written findings and recommendations"],
     monthly: "Monthly fleet reporting", monthlyScope: "Per month · up to 25 vehicles", monthlyItems: ["Monthly review of supplied data", "Cost trends and session comparisons", "Summary and follow-up on findings"],
@@ -12,7 +12,7 @@ const copy = {
     custom: "Custom quote required", subject: "SmartPrice fleet quote request", message: "I would like a quote for", fleet: "Fleet size",
   },
   nl: {
-    label: "Vlootdiensten", title: "Kies uw volgende stap", intro: "Start met de gratis schatting of vraag een nagekeken rapport voor uw vloot aan.",
+    label: "Zakelijke diensten", title: "Laadrapporten voor EV-vloten", intro: "Begin met de gratis schatting. Vraag voor een grondigere beoordeling van uw laadgegevens een eenmalig of maandelijks rapport aan.",
     free: "Gratis schatting", freeScope: "Zelf aan de slag", freeItems: ["Eerste kostenvergelijking", "Vlootgegevens en aannames", "Gratis afdrukbare audit"], freeAction: "Gebruik gratis schatting",
     report: "Nagekeken vlootrapport", reportScope: "Eenmalig · tot 25 voertuigen", reportItems: ["Beoordeling van aangeleverde laadsessies", "Kostenoverzicht en aannames", "Bevindingen en aanbevelingen"],
     monthly: "Maandelijkse vlootrapportage", monthlyScope: "Per maand · tot 25 voertuigen", monthlyItems: ["Maandelijkse beoordeling van gegevens", "Kostentrends en sessievergelijkingen", "Samenvatting en opvolging"],
@@ -21,7 +21,7 @@ const copy = {
     custom: "Offerte op maat nodig", subject: "SmartPrice vlootofferte", message: "Ik wil een offerte aanvragen voor", fleet: "Aantal voertuigen",
   },
   fr: {
-    label: "Services de flotte", title: "Choisissez la suite", intro: "Commencez par une estimation gratuite ou demandez un rapport vérifié pour votre flotte.",
+    label: "Services aux entreprises", title: "Rapports de recharge des flottes VE", intro: "Commencez par l’estimation gratuite. Pour une analyse plus détaillée de vos données de recharge, demandez un rapport ponctuel ou mensuel.",
     free: "Estimation gratuite", freeScope: "En autonomie", freeItems: ["Première comparaison des coûts", "Données et hypothèses de flotte", "Audit gratuit imprimable"], freeAction: "Utiliser l’estimation gratuite",
     report: "Rapport de flotte vérifié", reportScope: "Une fois · jusqu’à 25 véhicules", reportItems: ["Analyse des sessions fournies", "Détail des coûts et hypothèses", "Conclusions et recommandations écrites"],
     monthly: "Rapport de flotte mensuel", monthlyScope: "Par mois · jusqu’à 25 véhicules", monthlyItems: ["Analyse mensuelle des données fournies", "Tendances et comparaisons des coûts", "Synthèse et suivi des conclusions"],
