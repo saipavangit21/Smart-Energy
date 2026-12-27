@@ -143,6 +143,12 @@ export default function App() {
     return <SessionCalcPage onNavigate={navigate} />;
   if (path === "/business")
     return <BusinessPage onNavigate={navigate} />;
+  if (path === "/home")
+    return <LandingPage
+      onGetStarted={() => { navigate("/"); if (!user) setShowAuth(true); }}
+      onOpenCalculator={(type = "electricity") => navigate(`/calculator/${type}`)}
+      onNavigate={navigate}
+    />;
   if (path === "/ev-companies")
     return <EvCompaniesPage onNavigate={navigate} />;
   if (showPrivacy)                return <PrivacyPolicy onClose={() => setShowPrivacy(false)} />;
@@ -212,6 +218,7 @@ export default function App() {
         onBack={() => setShowAuth(false)}
       />
     );
+    if (path === "/") return <BusinessPage onNavigate={navigate} />;
     return (
       <LandingPage
         onGetStarted={() => setShowAuth(true)}

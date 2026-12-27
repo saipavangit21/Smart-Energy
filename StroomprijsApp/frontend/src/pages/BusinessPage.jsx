@@ -5,8 +5,23 @@
 import { useState, useEffect } from "react";
 import { useLanguage } from "../context/LanguageContext";
 import BusinessNav from "../components/BusinessNav";
+import FleetOffers from "../components/FleetOffers";
 
 const MAIL = "mailto:info@smartprice.be?subject=";
+const ENQUIRIES = {
+  en: {
+    charger: ["Charger installation", "Ask about options for a home or workplace charger.", "Request options", "EV charger installation enquiry"],
+    api: ["Commercial API", "Discuss data usage, pricing and support for your product.", "Enquire about API", "Commercial API enquiry"],
+  },
+  nl: {
+    charger: ["Laadpunt installeren", "Vraag naar opties voor een laadpunt thuis of op het werk.", "Vraag opties aan", "Aanvraag laadpunt installatie"],
+    api: ["Commerciële API", "Bespreek datagebruik, prijzen en ondersteuning voor uw product.", "Vraag over de API", "Commerciële API aanvraag"],
+  },
+  fr: {
+    charger: ["Installation de borne", "Demandez les options pour une borne à domicile ou au travail.", "Demander les options", "Demande installation borne"],
+    api: ["API commerciale", "Parlons de l'utilisation des données, des tarifs et du support.", "Contacter pour l’API", "Demande API commerciale"],
+  },
+};
 
 const CONTENT = {
   en: {
@@ -142,6 +157,18 @@ export default function BusinessPage() {
           </div>
         </div></section>
 
+        <section className="section" id="fleet-services"><div className="wrap">
+          <FleetOffers lang={lang} initialFleetSize={fleet} compact />
+          <div className="grid service-grid">
+            {Object.values(ENQUIRIES[lang] || ENQUIRIES.en).map(([title, body, action, subject]) => (
+              <article className="card" key={subject}>
+                <h3>{title}</h3><p>{body}</p>
+                <a className="card-link" href={MAIL + encodeURIComponent(subject)}>{action} →</a>
+              </article>
+            ))}
+          </div>
+        </div></section>
+
         <section className="section" id="explore"><div className="wrap">
           <h2 className="explore-title">{T.exploreTitle}</h2>
           <div className="grid three">
@@ -154,7 +181,7 @@ export default function BusinessPage() {
 
       <footer className="footer"><div className="wrap footerin">
         <span>© SmartPrice.be · Business</span>
-        <span><a href="/">{T.personal}</a> · <a href="mailto:info@smartprice.be">info@smartprice.be</a></span>
+        <span><a href="/home">{T.personal}</a> · <a href="mailto:info@smartprice.be">info@smartprice.be</a></span>
       </div></footer>
 
       <style>{`
@@ -179,6 +206,8 @@ export default function BusinessPage() {
         .sp-biz .explore-title{font-size:clamp(27px,4vw,40px);line-height:1.12;letter-spacing:-.03em;margin:0 0 22px}
         .sp-biz .grid{display:grid;gap:18px}
         .sp-biz .three{grid-template-columns:repeat(3,minmax(0,1fr))}
+        .sp-biz .service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+        .sp-biz #fleet-services{scroll-margin-top:70px}
         .sp-biz .card{display:flex;flex-direction:column;background:white;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 8px 28px #0f172a0a}
         .sp-biz .card h3{margin:0 0 8px;font-size:20px}
         .sp-biz .card p{color:var(--muted);margin:0 0 16px;flex:1}
@@ -202,7 +231,7 @@ export default function BusinessPage() {
         @media(max-width:760px){
           .sp-biz .hero{padding:56px 0 48px}
           .sp-biz .section{padding:52px 0}
-          .sp-biz .three,.sp-biz .calc{grid-template-columns:1fr}
+          .sp-biz .three,.sp-biz .service-grid,.sp-biz .calc{grid-template-columns:1fr}
           .sp-biz .calc{gap:16px}
         }
         @media(max-width:420px){

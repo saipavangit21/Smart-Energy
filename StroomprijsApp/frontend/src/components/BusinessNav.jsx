@@ -6,13 +6,14 @@ import LangSwitcher from "./LangSwitcher";
 import { useLanguage } from "../context/LanguageContext";
 
 const LABELS = {
-  en: { business: "Savings estimate", session: "Session calculator", fleet: "Free fleet audit →" },
-  nl: { business: "Besparingsschatting", session: "Sessiecalculator", fleet: "Gratis vlootaudit →" },
-  fr: { business: "Estimation des économies", session: "Calculateur de session", fleet: "Audit de flotte gratuit →" },
+  en: { business: "Savings estimate", services: "Fleet services", session: "Session calculator", fleet: "Free fleet audit →" },
+  nl: { business: "Besparingsschatting", services: "Vlootdiensten", session: "Sessiecalculator", fleet: "Gratis vlootaudit →" },
+  fr: { business: "Estimation des économies", services: "Services de flotte", session: "Calculateur de session", fleet: "Audit de flotte gratuit →" },
 };
 
 const LINKS = [
   { key: "business", href: "/business#calculator" },
+  { key: "services", href: "/business#fleet-services" },
   { key: "session", href: "/session-calc" },
   { key: "fleet", href: "/fleet-audit", primary: true },
 ];
@@ -27,7 +28,7 @@ export default function BusinessNav({ current, showLang = true }) {
       <nav className="sp-bnav-links" aria-label="Business navigation">
         {LINKS.map(l => (
           <a key={l.key}
-            href={current === "business" && l.key === "business" ? "#calculator" : l.href}
+            href={current === "business" && l.key === "business" ? "#calculator" : current === "business" && l.key === "services" ? "#fleet-services" : l.href}
             className={[l.primary && "primary", current === l.key && "current"].filter(Boolean).join(" ")}
             aria-current={current === l.key ? "page" : undefined}>
             {L[l.key]}
