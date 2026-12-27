@@ -68,6 +68,20 @@ export default function FleetAuditPage({ onNavigate }) {
   const [bulkEmailError, setBulkEmailError] = useState("");
   const [bulkSubmitting, setBulkSubmitting] = useState(false);
 
+  // Page title and search description
+  useEffect(() => {
+    const META = {
+      en: ["Free EV Fleet Audit Belgium — SmartPrice Business", "Free 60-second audit for Belgian companies: compare your EV home-charging reimbursements with real market prices and see what your fleet could save."],
+      nl: ["Gratis EV-vlootaudit België — SmartPrice Business", "Gratis audit van 60 seconden voor Belgische bedrijven: vergelijk uw thuislaadvergoedingen met echte marktprijzen en zie wat uw vloot kan besparen."],
+      fr: ["Audit gratuit de flotte VE Belgique — SmartPrice Business", "Audit gratuit en 60 secondes pour les entreprises belges : comparez vos remboursements de recharge à domicile aux prix réels du marché et voyez ce que votre flotte peut économiser."],
+    };
+    const [title, desc] = META[lang] || META.en;
+    document.title = title;
+    let meta = document.querySelector('meta[name="description"]');
+    if (!meta) { meta = document.createElement("meta"); meta.setAttribute("name", "description"); document.head.appendChild(meta); }
+    meta.setAttribute("content", desc);
+  }, [lang]);
+
   // Fetch live EPEX average from SmartPrice API
   useEffect(() => {
     fetch(`${API}/api/prices/history?days=30`, { credentials: "include" })

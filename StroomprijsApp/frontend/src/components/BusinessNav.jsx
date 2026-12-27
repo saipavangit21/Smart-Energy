@@ -6,9 +6,9 @@ import LangSwitcher from "./LangSwitcher";
 import { useLanguage } from "../context/LanguageContext";
 
 const LABELS = {
-  en: { business: "Savings estimate", services: "Fleet services", session: "Session calculator", fleet: "Free fleet audit →" },
-  nl: { business: "Besparingsschatting", services: "Vlootdiensten", session: "Sessiecalculator", fleet: "Gratis vlootaudit →" },
-  fr: { business: "Estimation des économies", services: "Services de flotte", session: "Calculateur de session", fleet: "Audit de flotte gratuit →" },
+  en: { business: "Savings estimate", services: "Business services", session: "Session calculator", fleet: "Free fleet audit →" },
+  nl: { business: "Besparingsschatting", services: "Zakelijke diensten", session: "Sessiecalculator", fleet: "Gratis vlootaudit →" },
+  fr: { business: "Estimation des économies", services: "Services aux entreprises", session: "Calculateur de session", fleet: "Audit de flotte gratuit →" },
 };
 
 const LINKS = [
