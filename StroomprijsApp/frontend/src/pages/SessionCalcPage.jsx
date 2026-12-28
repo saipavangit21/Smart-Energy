@@ -26,9 +26,60 @@ const C = {
 function fmtE(n)  { return `€${n.toLocaleString("nl-BE",{minimumFractionDigits:2,maximumFractionDigits:2})}`; }
 function fmtR(n)  { return `€${n.toLocaleString("nl-BE",{minimumFractionDigits:4,maximumFractionDigits:4})}`; }
 function padH(h)  { return String(h).padStart(2,"0"); }
+function fmtN(n)  { return n.toLocaleString("nl-BE",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+// Plain-language walk-through of the last added session, per language
+const EXPLAIN = {
+  en: {
+    title: "What do these numbers mean?",
+    intro: (s) => `Example: your session on ${s.date} from ${padH(s.hour)}:00 to ${padH(s.hour+1)}:00.`,
+    market: (s) => `Market price: electricity cost ${fmtN(s.mwh)} €/MWh on the EPEX exchange in that hour (the average of its four 15-minute prices). That is ${fmtR(s.mwh/1000)} per kWh.`,
+    vat: (v) => `Add 21% VAT: ${v} per kWh.`,
+    grid: (r) => `Add €0.13 per kWh for grid costs and taxes: ${r} per kWh. This is the "EPEX rate (all-in)" column, what one kWh really cost at home in that hour.`,
+    reimb: (s) => `Multiply by the energy charged: ${s.kwh.toFixed(1)} kWh × ${fmtR(s.epexRate)} = ${fmtE(s.reimb)}. This is the fair amount to pay the driver back for this session.`,
+    fleet: (s) => `Multiply by the energy charged: ${s.kwh.toFixed(1)} kWh × ${fmtR(s.epexRate)} = ${fmtE(s.reimb)}. This is what the charge would have cost at the market price.`,
+    over: (s) => s.over > 0
+      ? `The card charged ${fmtE(s.cardN)}, so you paid ${fmtE(s.over)} more than the market price.`
+      : `The card charged ${fmtE(s.cardN)}, which is ${fmtE(-s.over)} less than the market price. No overpayment here.`,
+    totalsReimb: "The total is the sum of all sessions: the amount to pay out. Export CSV gives you the same table for payroll or accounting.",
+    totalsFleet: "Total overpayment = total card charged minus total EPEX cost, across all sessions.",
+    note: "The €0.13 for grid costs and taxes is an average for Belgium. A driver's own contract can differ a little.",
+  },
+  nl: {
+    title: "Wat betekenen deze cijfers?",
+    intro: (s) => `Voorbeeld: uw sessie op ${s.date} van ${padH(s.hour)}:00 tot ${padH(s.hour+1)}:00.`,
+    market: (s) => `Marktprijs: stroom kostte in dat uur ${fmtN(s.mwh)} €/MWh op de EPEX-beurs (het gemiddelde van de vier kwartierprijzen). Dat is ${fmtR(s.mwh/1000)} per kWh.`,
+    vat: (v) => `Plus 21% btw: ${v} per kWh.`,
+    grid: (r) => `Plus €0,13 per kWh voor netkosten en heffingen: ${r} per kWh. Dit is de kolom "EPEX-tarief (all-in)", wat één kWh thuis in dat uur echt kostte.`,
+    reimb: (s) => `Maal de geladen energie: ${s.kwh.toFixed(1)} kWh × ${fmtR(s.epexRate)} = ${fmtE(s.reimb)}. Dit is het eerlijke bedrag om de bestuurder voor deze sessie terug te betalen.`,
+    fleet: (s) => `Maal de geladen energie: ${s.kwh.toFixed(1)} kWh × ${fmtR(s.epexRate)} = ${fmtE(s.reimb)}. Dit had de laadbeurt gekost aan marktprijs.`,
+    over: (s) => s.over > 0
+      ? `De kaart rekende ${fmtE(s.cardN)} aan, dus u betaalde ${fmtE(s.over)} meer dan de marktprijs.`
+      : `De kaart rekende ${fmtE(s.cardN)} aan, ${fmtE(-s.over)} minder dan de marktprijs. Hier geen meerprijs.`,
+    totalsReimb: "Het totaal is de som van alle sessies: het bedrag om uit te betalen. Met Export CSV krijgt u dezelfde tabel voor loonadministratie of boekhouding.",
+    totalsFleet: "Totale meerprijs = totaal aangerekend door de kaart min totale EPEX-kost, over alle sessies.",
+    note: "De €0,13 voor netkosten en heffingen is een Belgisch gemiddelde. Het eigen contract van een bestuurder kan licht afwijken.",
+  },
+  fr: {
+    title: "Que signifient ces chiffres ?",
+    intro: (s) => `Exemple : votre session du ${s.date} de ${padH(s.hour)}:00 à ${padH(s.hour+1)}:00.`,
+    market: (s) => `Prix du marché : l'électricité coûtait ${fmtN(s.mwh)} €/MWh sur la bourse EPEX pendant cette heure (la moyenne de ses quatre prix au quart d'heure). Soit ${fmtR(s.mwh/1000)} par kWh.`,
+    vat: (v) => `Plus 21 % de TVA : ${v} par kWh.`,
+    grid: (r) => `Plus 0,13 € par kWh pour les frais de réseau et taxes : ${r} par kWh. C'est la colonne « Tarif EPEX (tout compris) », ce qu'un kWh coûtait réellement à domicile pendant cette heure.`,
+    reimb: (s) => `Multiplié par l'énergie chargée : ${s.kwh.toFixed(1)} kWh × ${fmtR(s.epexRate)} = ${fmtE(s.reimb)}. C'est le montant juste à rembourser au conducteur pour cette session.`,
+    fleet: (s) => `Multiplié par l'énergie chargée : ${s.kwh.toFixed(1)} kWh × ${fmtR(s.epexRate)} = ${fmtE(s.reimb)}. C'est ce que la recharge aurait coûté au prix du marché.`,
+    over: (s) => s.over > 0
+      ? `La carte a facturé ${fmtE(s.cardN)}, vous avez donc payé ${fmtE(s.over)} de plus que le prix du marché.`
+      : `La carte a facturé ${fmtE(s.cardN)}, soit ${fmtE(-s.over)} de moins que le prix du marché. Pas de surcoût ici.`,
+    totalsReimb: "Le total est la somme de toutes les sessions : le montant à verser. Export CSV vous donne le même tableau pour la paie ou la comptabilité.",
+    totalsFleet: "Surcoût total = total facturé par la carte moins coût EPEX total, sur toutes les sessions.",
+    note: "Les 0,13 € de frais de réseau et taxes sont une moyenne belge. Le contrat d'un conducteur peut légèrement différer.",
+  },
+};
 
 export default function SessionCalcPage({ onNavigate }) {
-  const { tSection } = useLanguage();
+  const { lang, tSection } = useLanguage();
+  const X = EXPLAIN[lang] || EXPLAIN.en;
   const L = tSection("sessionCalc");
   const initMode = new URLSearchParams(window.location.search).get("mode") === "fleet" ? "fleet" : "reimburse";
   const [mode, setMode]           = useState(initMode);
@@ -52,14 +103,20 @@ export default function SessionCalcPage({ onNavigate }) {
         const map = {};
         (d?.days || []).forEach(day => {
           if (!day.date) return;
-          map[day.date] = {};
+          // EPEX publishes four 15-minute prices per hour: average them per hour
+          const acc = {};
           (day.prices || day.hourly || []).forEach(h => {
             const hr  = h.hour ?? h.position ?? 0;
-            const mwh = h.price_eur_mwh ?? h.price ?? 0;
-            if (mwh > 0) {
-              // All-in consumer price: spot + VAT + grid/taxes
-              map[day.date][hr] = Math.max(0.04, (mwh / 1000) * VAT + GRID_COST);
-            }
+            const mwh = h.price_eur_mwh ?? h.price;
+            if (mwh == null || !Number.isFinite(+mwh)) return;
+            (acc[hr] ||= { sum: 0, n: 0 });
+            acc[hr].sum += +mwh; acc[hr].n += 1;
+          });
+          map[day.date] = {};
+          Object.entries(acc).forEach(([hr, { sum, n }]) => {
+            const mwh = sum / n;
+            // All-in consumer price: spot + VAT + grid/taxes
+            map[day.date][hr] = { mwh, rate: Math.max(0.04, (mwh / 1000) * VAT + GRID_COST) };
           });
         });
         setPriceMap(map);
@@ -73,7 +130,8 @@ export default function SessionCalcPage({ onNavigate }) {
     const kwhN = parseFloat(kwh);
     if (!kwh || kwhN <= 0) { setAddError(L.errNoKwh || "Enter a valid kWh amount."); return; }
     const dayPrices = priceMap[date];
-    const epexRate  = dayPrices?.[parseInt(hour)];
+    const slot      = dayPrices?.[parseInt(hour)];
+    const epexRate  = slot?.rate;
     if (!epexRate) {
       const tmpl = L.errNoData || "No EPEX data for {date} at {hour}:00. Only the last 90 days are available.";
       setAddError(tmpl.replace("{date}", date).replace("{hour}", padH(hour)));
@@ -82,7 +140,7 @@ export default function SessionCalcPage({ onNavigate }) {
     const reimb  = kwhN * epexRate;
     const cardN  = parseFloat(cardAmount) || null;
     const over   = cardN != null ? cardN - reimb : null;
-    setSessions(p => [...p, { date, hour: +hour, kwh: kwhN, epexRate, reimb, cardN, over }]);
+    setSessions(p => [...p, { date, hour: +hour, kwh: kwhN, mwh: slot.mwh, epexRate, reimb, cardN, over }]);
     setKwh(""); setCardAmount(""); setAddError("");
   }
 
@@ -300,6 +358,30 @@ export default function SessionCalcPage({ onNavigate }) {
             </div>
           </div>
         )}
+
+        {/* Plain-language explanation, using the last added session */}
+        {sessions.length > 0 && (() => {
+          const s = sessions[sessions.length - 1];
+          const spot = s.mwh / 1000;
+          const steps = [
+            X.market(s),
+            X.vat(fmtR(spot * VAT)),
+            X.grid(fmtR(s.epexRate)),
+            mode === "fleet" ? X.fleet(s) : X.reimb(s),
+            ...(mode === "fleet" && s.cardN != null ? [X.over(s)] : []),
+          ];
+          return (
+            <div style={{ background:C.card, borderRadius:16, border:`1px solid ${C.border2}`, padding:"20px 24px", marginBottom:20, fontSize:13.5, color:C.muted, lineHeight:1.7 }}>
+              <div style={{ fontSize:15, fontWeight:800, color:C.text, marginBottom:6 }}>{X.title}</div>
+              <div style={{ marginBottom:10 }}>{X.intro(s)}</div>
+              <ol style={{ margin:"0 0 10px", paddingLeft:20 }}>
+                {steps.map((t, i) => <li key={i} style={{ marginBottom:6 }}>{t}</li>)}
+              </ol>
+              <div style={{ marginBottom:6 }}>{mode === "fleet" ? X.totalsFleet : X.totalsReimb}</div>
+              <div style={{ fontSize:12, color:C.light }}>{X.note}</div>
+            </div>
+          );
+        })()}
 
         {sessions.length === 0 && !loading && (
           <div style={{ textAlign:"center", padding:"32px", color:C.light, fontSize:13, background:C.card, borderRadius:16, border:`1px solid ${C.border}` }}>
