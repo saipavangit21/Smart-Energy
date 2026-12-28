@@ -1,0 +1,51 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "SmartPrice Belgique",
+        "description": "Prix de l'électricité EPEX Spot en direct pour la Belgique. Gratuit, mais une clé API gratuite est nécessaire.\n\nVous avez une clé ? Collez-la ci-dessous. Pas encore de clé ? Laissez le champ vide et indiquez votre e-mail : nous vous envoyons une clé, à coller à l'étape suivante. Vous pouvez aussi en obtenir une sur [smartprice.be/api-docs]({key_url}).",
+        "data": {
+          "api_key": "Clé API",
+          "email": "E-mail (pour recevoir une clé gratuite)",
+          "scan_interval": "Intervalle de mise à jour (minutes)"
+        }
+      },
+      "key": {
+        "title": "Collez votre clé API",
+        "description": "Nous avons envoyé une clé gratuite à {email}. Cela peut prendre une minute ; vérifiez aussi les spams. Collez-la ici.",
+        "data": {
+          "api_key": "Clé API"
+        }
+      }
+    },
+    "error": {
+      "invalid_api_key": "Cette clé API n'est pas valide.",
+      "cannot_connect": "Impossible de joindre SmartPrice. Réessayez plus tard.",
+      "invalid_email": "Indiquez une adresse e-mail valide.",
+      "too_many_requests": "Trop de demandes. Vérifiez votre boîte de réception ou réessayez plus tard.",
+      "key_or_email": "Indiquez une clé API, ou votre e-mail pour en recevoir une."
+    },
+    "abort": {
+      "single_instance_allowed": "Une seule intégration SmartPrice est autorisée."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options SmartPrice",
+        "description": "Clé API gratuite : obtenez-en une sur [smartprice.be/api-docs]({key_url}).",
+        "data": {
+          "api_key": "Clé API",
+          "scan_interval": "Intervalle de mise à jour (minutes)"
+        }
+      }
+    },
+    "error": {
+      "invalid_api_key": "Cette clé API n'est pas valide.",
+      "cannot_connect": "Impossible de joindre SmartPrice. Réessayez plus tard.",
+      "invalid_email": "Indiquez une adresse e-mail valide.",
+      "too_many_requests": "Trop de demandes. Vérifiez votre boîte de réception ou réessayez plus tard.",
+      "key_or_email": "Indiquez une clé API, ou votre e-mail pour en recevoir une."
+    }
+  }
+}

@@ -7,6 +7,8 @@ import { useState, useEffect } from "react";
 
 const API = "https://api.smartprice.be";
 
+const HA_KEY_DATE = "1 March 2027";
+
 const JS_SNIPPET = `const res = await fetch("${API}/api/current");
 const data = await res.json();
 console.log(data.current.price_eur_mwh);`;
@@ -177,6 +179,34 @@ function CopyButton({ text, label = "Copy", className = "" }) {
   return <button type="button" className={`button ${className}`} onClick={copy}>{status || label}</button>;
 }
 
+function KeyForm() {
+  const [email, setEmail] = useState("");
+  const [hp, setHp] = useState("");
+  const [state, setState] = useState("idle"); // idle | sending | done | error | limit
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setState("bademail"); return; }
+    setState("sending");
+    try {
+      const lang = (localStorage.getItem("sp_lang") || "en").slice(0, 2);
+      const r = await fetch(`${API}/api/keys/request`, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), lang, website: hp, source: "api-docs" }) });
+      setState(r.ok ? "done" : r.status === 429 ? "limit" : "error");
+    } catch { setState("error"); }
+  };
+  if (state === "done") return <div className="keydone">✓ Check your inbox: we sent your key to <strong>{email.trim()}</strong>. It can take a minute; look in spam too.</div>;
+  return (
+    <form className="keyform" onSubmit={submit} noValidate>
+      <input type="email" required placeholder="you@example.com" value={email} onChange={e => { setEmail(e.target.value); if (state !== "sending") setState("idle"); }} aria-label="Email address" autoComplete="email" />
+      <input type="text" name="website" value={hp} onChange={e => setHp(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1 }} />
+      <button type="submit" className="button keybtn" disabled={state === "sending"}>{state === "sending" ? "Sending…" : "Email me a free key"}</button>
+      {state === "bademail" && <div className="keyerr">Enter a valid email address.</div>}
+      {state === "limit" && <div className="keyerr">Too many requests. Try again later, or check your inbox for the key we already sent.</div>}
+      {state === "error" && <div className="keyerr">Sending failed. Please email <a href="mailto:info@smartprice.be">info@smartprice.be</a>.</div>}
+    </form>
+  );
+}
+
 function CodeCard({ title, code }) {
   return (
     <article className="codecard">
@@ -217,14 +247,27 @@ export default function ApiPage({ onGetStarted }) {
 
       <main className="wrap">
         <section className="hero">
-          <span className="pill">🔓 Public price endpoints · No API key · JSON</span>
+          <span className="pill">🔓 Public price endpoints · Free API key for Home Assistant · JSON</span>
           <h1>Belgian energy data,<br />ready to integrate.</h1>
-          <p>Read Belgian EPEX Spot prices from any server or application. Home Assistant and Node-RED snippets below are examples; public price endpoints require no authentication.</p>
+          <p>Read Belgian EPEX Spot prices from any server or application. Home Assistant and Node-RED snippets below are examples; public price endpoints require no authentication. The SmartPrice Home Assistant integration uses a <a href="#key">free API key</a>.</p>
           <div className="base">
             <div><small>Base URL</small><code>{API}</code></div>
             <CopyButton text={API} label="Copy base URL" />
           </div>
           <div className="info"><strong>Browser CORS:</strong> Browser-based clients must use an allowed origin. Server-side clients such as curl and backend services can call the public endpoints without browser CORS restrictions.</div>
+        </section>
+
+        <section className="section" id="key">
+          <div className="keybox">
+            <h2>Free API key</h2>
+            <p>Using the <strong>SmartPrice Home Assistant integration</strong>? It needs a free key from {HA_KEY_DATE}. Enter your email and we send you one. No password, no payment.</p>
+            <KeyForm />
+            <ol className="keysteps">
+              <li><strong>Home Assistant:</strong> Settings → Devices &amp; services → SmartPrice Belgium → Configure, and paste the key.</li>
+              <li><strong>Your own scripts:</strong> send the key in the <code>X-SmartPrice-Key</code> header. Keyed callers get their own rate-limit bucket.</li>
+            </ol>
+            <p className="keynote">The public price endpoints below stay open without a key. We use your email only to send the key and important API notices.</p>
+          </div>
         </section>
 
         <section className="section">
@@ -273,7 +316,7 @@ export default function ApiPage({ onGetStarted }) {
         <section className="section">
           <h2>06 · Usage notes</h2>
           <div className="panel"><table className="table"><tbody>
-            <tr><td>Authentication</td><td>Not required for public price endpoints.</td></tr>
+            <tr><td>Authentication</td><td>Not required for public price endpoints. The Home Assistant integration needs a <a href="#key">free API key</a> from {HA_KEY_DATE}; send it in the <code>X-SmartPrice-Key</code> header.</td></tr>
             <tr><td>Rate limit</td><td>Direct callers: one request per endpoint per 15 minutes. SmartPrice website traffic is exempt.</td></tr>
             <tr><td>Price updates</td><td>Prices are set a day ahead in 15-minute slots. Tomorrow's usually appear around 14:30 Belgian time.</td></tr>
             <tr><td>Data units</td><td><code>price_eur_mwh</code> is €/MWh; <code>price_eur_kwh</code> is €/kWh.</td></tr>
@@ -339,6 +382,19 @@ export default function ApiPage({ onGetStarted }) {
         .sp-api .table td:last-child{color:var(--muted)}
         .sp-api .footer{margin-top:42px;border-top:1px solid var(--line);padding:20px 0;color:var(--muted);font-size:12px}
         .sp-api .footerin{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+        .sp-api .keybox{border:1px solid #1d5b55;background:linear-gradient(120deg,#0d2928,#0e1b2d);border-radius:16px;padding:20px 22px}
+        .sp-api .keybox h2{margin-bottom:8px}
+        .sp-api .keybox>p{color:#bac9dc;margin:0 0 14px}
+        .sp-api .keyform{position:relative;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+        .sp-api .keyform input[type=email]{flex:1 1 240px;min-width:0;padding:11px 13px;border-radius:10px;border:1px solid #31506e;background:#08121f;color:var(--text);font:inherit;font-size:14px}
+        .sp-api .keyform input[type=email]:focus{outline:none;border-color:var(--teal)}
+        .sp-api .keybtn{padding:11px 16px;font-size:13px;background:#14544b;border-color:#2b8a78;color:#e8fff8}
+        .sp-api .keybtn:disabled{opacity:.7;cursor:default}
+        .sp-api .keyerr{flex-basis:100%;color:#ffb4a8;font-size:12px}
+        .sp-api .keydone{padding:12px 14px;border:1px solid #286043;background:#10261d;border-radius:10px;color:#b5edcb;font-size:14px}
+        .sp-api .keysteps{margin:16px 0 8px;padding-left:20px;color:var(--muted);font-size:13px}
+        .sp-api .keysteps li{margin-bottom:5px}
+        .sp-api .keynote{color:var(--muted);font-size:12px;margin:0}
         @media(max-width:760px){
           .sp-api .quick{grid-template-columns:minmax(0,1fr)}
           .sp-api .hero{padding-top:40px}

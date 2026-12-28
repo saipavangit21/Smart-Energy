@@ -287,7 +287,7 @@ export default function AdminDashboard() {
           <StatCard label="SEO Page Views" value={seoPageViews} sub={period === 1 ? "today" : `last ${period}d`} color={C.blue} loading={loading} />
           <StatCard label="Business Page Views" value={bizPageViews} sub={period === 1 ? "today" : `last ${period}d`} color="#7C3AED" loading={loading} />
           <StatCard label="Newsletter Subs" value={nlStats?.active ?? "—"} sub={`${nlStats?.total ?? 0} total · weekly digest`} color="#3B82F6" />
-          <StatCard label="HACS Integrations" value={haStats?.active_7d ?? "—"} sub={`${haStats?.active_today ?? 0} today · ${haStats?.total_ever ?? 0} all-time`} color="#41BDF5" />
+          <StatCard label="HACS Integrations" value={haStats?.active_7d ?? "—"} sub={`${haStats?.active_today ?? 0} today · ${haStats?.total_ever ?? 0} all-time · ${haStats?.keys_active ?? 0} keys`} color="#41BDF5" />
         </div>
 
         {/* Next goal banner */}

@@ -3,7 +3,7 @@
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
 [![GitHub release](https://img.shields.io/github/release/saipavangit21/smartprice-ha.svg)](https://github.com/saipavangit21/smartprice-ha/releases)
 
-Live **EPEX Spot Belgium** electricity prices in Home Assistant. Know exactly when to charge your EV, run the washing machine, or trigger any high-consumption appliance — updated every 15 minutes, **completely free**, no API key required.
+Live **EPEX Spot Belgium** electricity prices in Home Assistant. Know exactly when to charge your EV, run the washing machine, or trigger any high-consumption appliance — updated every 15 minutes, **completely free** with a free API key.
 
 ---
 
@@ -28,6 +28,13 @@ Live **EPEX Spot Belgium** electricity prices in Home Assistant. Know exactly wh
 4. Search for **SmartPrice** and click Install
 5. Restart Home Assistant
 6. Go to **Settings → Devices & Services → Add Integration** → search **SmartPrice Belgium**
+7. Paste your free API key. No key yet? Leave the key empty and enter your email: the key is emailed to you, and you paste it in the next step. You can also get one at [smartprice.be/api-docs](https://smartprice.be/api-docs#key).
+
+### Free API key
+
+From version 1.1.0 the integration uses a free API key. Installs without a key keep working until **1 March 2027**; after that a key is required. To add a key to an existing install: **Settings → Devices & Services → SmartPrice Belgium → Configure**.
+
+The key costs nothing. It lets us contact users about API changes and gives each install its own rate-limit bucket.
 
 ---
 

@@ -25,6 +25,7 @@ const fluviusRoutes    = require("./routes/fluvius");
 const pool = require("./db").pool;
 const { requireAuth } = require("./middleware/auth");
 const { trackHaPing, getHaStats } = require("./ha-tracking");
+const { createApiKeys } = require("./api-keys");
 
 const app   = express();
 app.set("trust proxy", 1);
@@ -95,16 +96,25 @@ setInterval(() => {
   for (const [k, ts] of _lastCallByIp) if (ts < cutoff) _lastCallByIp.delete(k);
 }, 30 * 60 * 1000);
 
+// ── Free API keys (Home Assistant integration) — see api-keys.js ──
+const apiKeys = createApiKeys({ pool, sendMail, clientIp: realClientIp });
+apiKeys.routes(app);
+app.use(apiKeys.middleware);
+
 app.use((req, res, next) => {
   if (req.method !== "GET" || !THROTTLED_PATHS.has(req.path)) return next();
   const origin = req.headers.origin || req.headers.referer || "";
   if (/^https?:\/\/([\w-]+\.)?smartprice\.be/i.test(origin)) return next();
-  const ip = realClientIp(req);
+  // Keyed callers get their own bucket, so users behind a shared IP or the
+  // smartprice.be/api proxy don't throttle each other.
+  const ip = req.apiKey ? `key${req.apiKey.id}` : realClientIp(req);
   const key = `${ip}:${req.path}`;
   const now = Date.now();
   const last = _lastCallByIp.get(key);
-  if (last && now - last < CALLER_MIN_INTERVAL_MS) {
-    const retryAfterSec = Math.ceil((CALLER_MIN_INTERVAL_MS - (now - last)) / 1000);
+  // Keyed callers get a little slack so a 15-minute poller never trips on timer jitter.
+  const minMs = req.apiKey ? 10 * 60 * 1000 : CALLER_MIN_INTERVAL_MS;
+  if (last && now - last < minMs) {
+    const retryAfterSec = Math.ceil((minMs - (now - last)) / 1000);
     res.set("Retry-After", String(retryAfterSec));
     return res.status(429).json({ success: false, error: `Rate limited — please poll at most once every 15 minutes (prices don't update more often than that). Retry in ${retryAfterSec}s.` });
   }
@@ -967,7 +977,8 @@ app.get("/api/admin/ha-integration-stats", async (req, res) => {
   }
   try {
     const stats = await getHaStats(pool);
-    res.json({ success: true, ...stats });
+    const keyStats = await apiKeys.stats().catch(() => ({}));
+    res.json({ success: true, ...stats, ...keyStats });
   } catch (e) {
     res.status(500).json({ success: false, error: e.message });
   }

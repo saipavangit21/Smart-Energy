@@ -3,11 +3,27 @@
     "step": {
       "user": {
         "title": "SmartPrice België",
-        "description": "Live EPEX Spot elektriciteitsprijzen voor België. Geen API-sleutel nodig — SmartPrice is gratis.\n\nDocs: [smartprice.be/api-docs]({docs_url})",
+        "description": "Live EPEX Spot-elektriciteitsprijzen voor België. Gratis, maar u heeft een gratis API-sleutel nodig.\n\nHeeft u een sleutel? Plak hem hieronder. Nog geen sleutel? Laat het sleutelveld leeg en vul uw e-mail in: we mailen u een sleutel, die u in de volgende stap plakt. U kunt er ook een aanvragen op [smartprice.be/api-docs]({key_url}).",
         "data": {
+          "api_key": "API-sleutel",
+          "email": "E-mail (om een gratis sleutel te ontvangen)",
           "scan_interval": "Updateinterval (minuten)"
         }
+      },
+      "key": {
+        "title": "Plak uw API-sleutel",
+        "description": "We hebben een gratis sleutel gemaild naar {email}. Dat kan een minuut duren; kijk ook in spam. Plak hem hier.",
+        "data": {
+          "api_key": "API-sleutel"
+        }
       }
+    },
+    "error": {
+      "invalid_api_key": "Deze API-sleutel is niet geldig.",
+      "cannot_connect": "SmartPrice is niet bereikbaar. Probeer later opnieuw.",
+      "invalid_email": "Vul een geldig e-mailadres in.",
+      "too_many_requests": "Te veel aanvragen. Kijk in uw inbox of probeer later opnieuw.",
+      "key_or_email": "Vul een API-sleutel in, of uw e-mail om er een te ontvangen."
     },
     "abort": {
       "single_instance_allowed": "Slechts één SmartPrice-integratie is toegestaan."
@@ -16,11 +32,20 @@
   "options": {
     "step": {
       "init": {
-        "title": "SmartPrice opties",
+        "title": "SmartPrice-opties",
+        "description": "Gratis API-sleutel: vraag er een aan op [smartprice.be/api-docs]({key_url}).",
         "data": {
+          "api_key": "API-sleutel",
           "scan_interval": "Updateinterval (minuten)"
         }
       }
+    },
+    "error": {
+      "invalid_api_key": "Deze API-sleutel is niet geldig.",
+      "cannot_connect": "SmartPrice is niet bereikbaar. Probeer later opnieuw.",
+      "invalid_email": "Vul een geldig e-mailadres in.",
+      "too_many_requests": "Te veel aanvragen. Kijk in uw inbox of probeer later opnieuw.",
+      "key_or_email": "Vul een API-sleutel in, of uw e-mail om er een te ontvangen."
     }
   }
 }
