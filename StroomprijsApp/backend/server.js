@@ -536,23 +536,66 @@ app.get("/api/prices/today",async(req,res)=>{ try{const{today,tomorrow}=todayAnd
 app.get("/api/current",async(req,res)=>{ try{const{today,tomorrow}=todayAndTomorrow();const{prices}=await getPrices(today,tomorrow);const enriched=enrich(prices);const c=enriched.find(p=>p.is_current)||enriched.filter(p=>p.day==="today").slice(-1)[0];res.json({success:true,current:c,timestamp:new Date().toISOString()});}catch(e){res.status(500).json({success:false,error:e.message});} });
 app.get("/api/cheapest",async(req,res)=>{ try{const n=parseInt(req.query.hours||"5");const{today,tomorrow}=todayAndTomorrow();const{prices}=await getPrices(today,tomorrow);const enriched=enrich(prices);const now=new Date();const c=[...enriched.filter(p=>new Date(p.timestamp)>=now)].sort((a,b)=>a.price_eur_mwh-b.price_eur_mwh).slice(0,n);res.json({success:true,cheapest_hours:c});}catch(e){res.status(500).json({success:false,error:e.message});} });
 
+// History of daily prices, oldest first, ending today (Brussels date).
+// Each day's prices are cached on their own (past days 6 h, today 15 min) and
+// all missing days are fetched in ONE Energy-Charts range request. The old
+// version fired one request per day in parallel, which Energy-Charts throttled
+// (HTTP 429) and the failed days were silently dropped — so random dates were
+// missing and the session calculator said "no EPEX data" for recent dates.
+const historyDayCache = new NodeCache({ stdTTL: 6 * 3600 });
 app.get("/api/prices/history",async(req,res)=>{
   try {
-    const days = Math.min(parseInt(req.query.days||7), 30);
-    const now = new Date();
-    const slots = Array.from({ length: days }, (_, i) => {
-      const d = new Date(now.getTime() - (days - i) * 86400000);
-      return { d, dateStr: toLocalISODate(d) };
-    });
-    const settled = await Promise.allSettled(slots.map(({ dateStr }) => getPrices(dateStr, dateStr)));
+    const days = Math.max(1, Math.min(parseInt(req.query.days || 7) || 7, 90));
+    const today = toLocalISODate(new Date());
+    // Brussels calendar dates, oldest → today. Noon UTC keeps DST shifts away from date edges.
+    const base = new Date(today + "T12:00:00Z");
+    const dates = [];
+    for (let i = days - 1; i >= 0; i--) dates.push(new Date(base.getTime() - i * 86400000).toISOString().slice(0, 10));
+
+    const missing = dates.filter(d => !historyDayCache.has(d));
+    if (missing.length) {
+      const store = (prices) => {
+        const byDate = new Map();
+        prices.forEach(p => {
+          if (p.price_eur_mwh == null) return;
+          const d = toLocalISODate(new Date(p.timestamp));
+          if (!byDate.has(d)) byDate.set(d, []);
+          byDate.get(d).push(p);
+        });
+        byDate.forEach((list, d) => { if (missing.includes(d)) historyDayCache.set(d, list, d === today ? 900 : 6 * 3600); });
+      };
+      const first = missing[0], last = missing[missing.length - 1];
+      try {
+        try { store(await fetchEC(first, last)); }
+        catch (e1) { // Energy-Charts sometimes drops/throttles a burst — wait and retry once
+          await new Promise(r => setTimeout(r, 2000));
+          store(await fetchEC(first, last));
+        }
+      } catch (e) {
+        console.warn(`[history] ${first}..${last} failed:`, e.message);
+        // A single missing day (usually today) can use getPrices' ENTSO-E fallback.
+        if (missing.length === 1) { try { store((await getPrices(missing[0], missing[0])).prices); } catch { /* stays missing */ } }
+      }
+    }
+
     const results = [];
-    settled.forEach((r, i) => {
-      if (r.status !== "fulfilled") return;
-      const { d, dateStr } = slots[i];
-      const dayPrices = r.value.prices.map(p => { const pd = new Date(p.timestamp); const localHour = getLocalHour(pd); return { ...p, hour: localHour, hour_label: `${String(localHour).padStart(2,"0")}:00` }; });
+    for (const dateStr of dates) {
+      const raw = historyDayCache.get(dateStr);
+      if (!raw || !raw.length) continue;
+      const seen = new Set();
+      const dayPrices = raw
+        .filter(p => (seen.has(p.timestamp) ? false : seen.add(p.timestamp)))
+        .sort((x, y) => new Date(x.timestamp) - new Date(y.timestamp))
+        .map(p => { const localHour = getLocalHour(new Date(p.timestamp)); return { ...p, hour: localHour, hour_label: `${String(localHour).padStart(2,"0")}:00` }; });
       const vals = dayPrices.map(p => p.price_eur_mwh);
-      results.push({ date: dateStr, label: d.toLocaleDateString("nl-BE", { weekday:"short", day:"numeric", month:"short", timeZone:"Europe/Brussels" }), prices: dayPrices, avg: +(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2), min: +Math.min(...vals).toFixed(2), max: +Math.max(...vals).toFixed(2), negative_hours: dayPrices.filter(p=>p.price_eur_mwh<0).length });
-    });
+      results.push({
+        date: dateStr,
+        label: new Date(dateStr + "T12:00:00Z").toLocaleDateString("nl-BE", { weekday:"short", day:"numeric", month:"short", timeZone:"Europe/Brussels" }),
+        prices: dayPrices,
+        avg: +(vals.reduce((x,y)=>x+y,0)/vals.length).toFixed(2), min: +Math.min(...vals).toFixed(2), max: +Math.max(...vals).toFixed(2),
+        negative_hours: dayPrices.filter(p=>p.price_eur_mwh<0).length,
+      });
+    }
     res.json({ success:true, days: results });
   } catch(e){res.status(500).json({success:false,error:e.message});}
 });
