@@ -6,20 +6,23 @@ import { useState, useEffect } from "react";
 import { useLanguage } from "../context/LanguageContext";
 import BusinessNav from "../components/BusinessNav";
 import FleetOffers from "../components/FleetOffers";
+import EnquiryForm from "../components/BusinessEnquiry";
 
-const MAIL = "mailto:info@smartprice.be?subject=";
 const ENQUIRIES = {
   en: {
     charger: ["Charger installation", "Ask about options for a home or workplace charger.", "Request options", "EV charger installation enquiry"],
     api: ["Commercial API", "Discuss data usage, pricing and support for your product.", "Enquire about API", "Commercial API enquiry"],
+    contact: ["Talk to our team", "Questions about fleet charging costs or reimbursements? Send us a short message.", "Send a message", "General business question"],
   },
   nl: {
     charger: ["Laadpunt installeren", "Vraag naar opties voor een laadpunt thuis of op het werk.", "Vraag opties aan", "Aanvraag laadpunt installatie"],
     api: ["Commerciële API", "Bespreek datagebruik, prijzen en ondersteuning voor uw product.", "Vraag over de API", "Commerciële API aanvraag"],
+    contact: ["Praat met ons team", "Vragen over laadkosten of vergoedingen voor uw vloot? Stuur ons een kort bericht.", "Stuur een bericht", "Algemene zakelijke vraag"],
   },
   fr: {
     charger: ["Installation de borne", "Demandez les options pour une borne à domicile ou au travail.", "Demander les options", "Demande installation borne"],
     api: ["API commerciale", "Parlons de l'utilisation des données, des tarifs et du support.", "Contacter pour l’API", "Demande API commerciale"],
+    contact: ["Parler à notre équipe", "Des questions sur les coûts de recharge ou les remboursements de votre flotte ? Envoyez-nous un court message.", "Envoyer un message", "Question professionnelle générale"],
   },
 };
 
@@ -99,6 +102,11 @@ export default function BusinessPage() {
 
   const [fleet, setFleet] = useState(20);
   const [km, setKm] = useState(1500);
+  const [openEnq, setOpenEnq] = useState(null); // charger | api | contact
+  const openEnquiry = (key) => {
+    setOpenEnq(key);
+    requestAnimationFrame(() => document.getElementById("enq-" + key)?.scrollIntoView({ behavior: "smooth", block: "center" }));
+  };
 
   useEffect(() => {
     const target = window.location.hash && document.getElementById(window.location.hash.slice(1));
@@ -128,7 +136,7 @@ export default function BusinessPage() {
           <p>{T.intro}</p>
           <div className="actions">
             <a className="btn btn-light" href="/fleet-audit">{T.startAudit}</a>
-            <a className="btn btn-outline" href={MAIL + encodeURIComponent(T.contactSubject)}>{T.contactCta}</a>
+            <a className="btn btn-outline" href="#enq-contact" onClick={e => { e.preventDefault(); openEnquiry("contact"); }}>{T.contactCta}</a>
           </div>
         </div></section>
 
@@ -160,10 +168,12 @@ export default function BusinessPage() {
         <section className="section" id="fleet-services"><div className="wrap">
           <FleetOffers lang={lang} initialFleetSize={fleet} compact />
           <div className="grid service-grid">
-            {Object.values(ENQUIRIES[lang] || ENQUIRIES.en).map(([title, body, action, subject]) => (
-              <article className="card" key={subject}>
+            {Object.entries(ENQUIRIES[lang] || ENQUIRIES.en).map(([key, [title, body, action, subject]]) => (
+              <article className="card" key={key} id={"enq-" + key}>
                 <h3>{title}</h3><p>{body}</p>
-                <a className="card-link" href={MAIL + encodeURIComponent(subject)}>{action} →</a>
+                {openEnq === key
+                  ? <EnquiryForm lang={lang} requestType={key} service={subject} onCancel={() => setOpenEnq(null)} />
+                  : <button type="button" className="card-link link-btn" aria-expanded="false" onClick={() => openEnquiry(key)}>{action} →</button>}
               </article>
             ))}
           </div>
@@ -206,7 +216,9 @@ export default function BusinessPage() {
         .sp-biz .explore-title{font-size:clamp(27px,4vw,40px);line-height:1.12;letter-spacing:-.03em;margin:0 0 22px}
         .sp-biz .grid{display:grid;gap:18px}
         .sp-biz .three{grid-template-columns:repeat(3,minmax(0,1fr))}
-        .sp-biz .service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+        .sp-biz .service-grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:start;margin-top:18px}
+        .sp-biz .service-grid .card{scroll-margin-top:90px}
+        .sp-biz .link-btn{align-self:flex-start;padding:0;border:0;background:none;font:inherit;font-weight:800;cursor:pointer;text-align:left}
         .sp-biz #fleet-services{scroll-margin-top:70px}
         .sp-biz .card{display:flex;flex-direction:column;background:white;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 8px 28px #0f172a0a}
         .sp-biz .card h3{margin:0 0 8px;font-size:20px}

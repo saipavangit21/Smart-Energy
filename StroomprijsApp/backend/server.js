@@ -1143,6 +1143,48 @@ app.post("/api/business-leads", async (req, res) => {
     );
     console.log(`[business-leads] New B2B audit request: ${email} — ${company || "no company"}, fleet ${fleet_size}`);
 
+    // Requests from the business page forms (quote, charger, API, contact) get
+    // their own emails; anything else keeps the original audit-request emails below.
+    const REQUEST_LABELS = { quote: "Fleet report quote", charger: "Charger installation", api: "Commercial API", contact: "General business question" };
+    const requestType = REQUEST_LABELS[metadata?.request_type] ? metadata.request_type : null;
+    if (requestType) {
+      const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const label = REQUEST_LABELS[requestType];
+      const lang = ["nl", "fr"].includes(metadata?.lang) ? metadata.lang : "en";
+      const CONFIRM = {
+        en: ["⚡ SmartPrice — we received your request", "Thanks, we received your request.", `We'll reply within <strong>one business day</strong> about: <strong>${esc(metadata?.service || label)}</strong>.`],
+        nl: ["⚡ SmartPrice — we hebben uw aanvraag ontvangen", "Bedankt, we hebben uw aanvraag ontvangen.", `We antwoorden binnen <strong>één werkdag</strong> over: <strong>${esc(metadata?.service || label)}</strong>.`],
+        fr: ["⚡ SmartPrice — nous avons reçu votre demande", "Merci, nous avons bien reçu votre demande.", `Nous répondrons sous <strong>un jour ouvrable</strong> au sujet de : <strong>${esc(metadata?.service || label)}</strong>.`],
+      }[lang];
+      sendMail({
+        from: "SmartPrice.be <info@smartprice.be>",
+        to: email,
+        subject: CONFIRM[0],
+        html: `
+          <div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#F7FEF9;color:#0F1A0F;border-radius:16px;border:1px solid #DCFCE7">
+            <h1 style="font-size:21px;font-weight:900;margin:0 0 12px;color:#16A34A">${CONFIRM[1]}</h1>
+            <p style="color:#52635A;font-size:15px;line-height:1.7;margin:0 0 20px">${CONFIRM[2]}</p>
+            <a href="https://smartprice.be/business" style="display:inline-block;padding:12px 28px;border-radius:50px;background:linear-gradient(135deg,#16A34A,#22C55E);color:#fff;font-weight:800;font-size:14px;text-decoration:none">SmartPrice for Business →</a>
+            <p style="margin-top:28px;font-size:11px;color:#9DB3A3">SmartPrice.be · <a href="https://smartprice.be/privacy" style="color:#9DB3A3">Privacy</a></p>
+          </div>`,
+      }).catch(e => console.warn("[business-leads] confirmation email failed:", e.message));
+      sendMail({
+        from: "SmartPrice.be <info@smartprice.be>",
+        to: "info@smartprice.be",
+        replyTo: email,
+        subject: `🏢 New request: ${label} — ${company || email}`,
+        html: `
+          <p><strong>Request:</strong> ${esc(label)}</p>
+          <p><strong>Service:</strong> ${esc(metadata?.service || "—")}</p>
+          <p><strong>Email:</strong> ${esc(email)}</p>
+          <p><strong>Company:</strong> ${esc(company || "—")}</p>
+          <p><strong>Vehicles:</strong> ${esc(fleet_size || "—")}</p>
+          <p><strong>Message:</strong><br>${esc(metadata?.message || "—").replace(/\n/g, "<br>")}</p>
+          <p style="color:#888;font-size:12px">Language: ${esc(lang)} · Page: ${esc(metadata?.page || "—")}</p>`,
+      }).catch(e => console.warn("[business-leads] admin email failed:", e.message));
+      return res.json({ success: true });
+    }
+
     sendMail({
       from: "SmartPrice.be <info@smartprice.be>",
       to: email,

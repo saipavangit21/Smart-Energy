@@ -78,3 +78,22 @@
 @media (max-width: 620px) {
   .sp-offers-grid, .sp-offers-grid.sp-offers-compact { grid-template-columns: 1fr; }
 }
+
+/* Enquiry forms (BusinessEnquiry.jsx) */
+.sp-enq-form { display: grid; gap: 10px; margin-top: 14px; }
+.sp-enq-form label { display: grid; gap: 4px; font-size: 13px; font-weight: 700; color: #172b30; }
+.sp-enq-form input, .sp-enq-form textarea {
+  width: 100%; min-width: 0; padding: 10px; border: 1px solid #b9c9dc; border-radius: 8px;
+  background: white; color: #11243d; font: inherit; font-weight: 400; resize: vertical;
+}
+.sp-enq-form input:focus-visible, .sp-enq-form textarea:focus-visible, .sp-enq-send:focus-visible, .sp-enq-cancel:focus-visible { outline: 3px solid #68a4ef; outline-offset: 2px; }
+.sp-enq-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.sp-enq-send { min-height: 42px; padding: 10px 18px; border: 0; border-radius: 999px; background: #00694e; color: white; font: inherit; font-weight: 800; cursor: pointer; }
+.sp-enq-send[disabled], .sp-offer-action[disabled] { opacity: .7; cursor: wait; }
+.sp-enq-cancel { min-height: 42px; padding: 10px 16px; border: 1px solid #c9d6e3; border-radius: 999px; background: white; color: #334155; font: inherit; font-weight: 700; cursor: pointer; }
+.sp-enq-status { margin: 0; padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.5; font-weight: 600; }
+.sp-enq-done { background: #e8f5ef; color: #00694e; border: 1px solid #b8dfcb; }
+.sp-enq-error { background: #fff1f1; color: #9f1d1d; border: 1px solid #f3c3c3; }
+.sp-enq-error a { color: inherit; }
+.sp-enq-note { margin: 0; font-size: 12px; color: #64748b; }
+.sp-enq-hp { position: absolute !important; left: -9999px !important; width: 1px !important; height: 1px !important; opacity: 0; }
