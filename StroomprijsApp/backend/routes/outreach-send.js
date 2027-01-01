@@ -6,7 +6,7 @@
 
 const express        = require("express");
 const router         = express.Router();
-const { sendMail }   = require("../mailer");
+const { sendMail, bulkRemaining } = require("../mailer");
 const pool           = require("../db").pool;
 
 const FROM           = "SmartPrice Business <info@smartprice.be>";
@@ -508,7 +508,7 @@ function buildFluviusUpdateHtml(name) {
 }
 
 async function sendFluviusUpdate({ to, name }) {
-  await sendMail({
+  await sendMail({ category: "bulk",
     from: FROM,
     to,
     subject: `SmartPrice — update over uw Fluvius-registratie`,
@@ -533,7 +533,7 @@ async function sendOne({ to, name, company, lang, followUp = false, finalTouch =
              : finalTouch               ? "fleet_finaltouch_jun2026"
              : followUp                 ? "fleet_followup_jun2026"
              :                            "fleet_outreach_jun2026";
-  await sendMail({ from: FROM, to, subject: sub, html, replyTo: "info@smartprice.be" });
+  await sendMail({ category: "bulk", from: FROM, to, subject: sub, html, replyTo: "info@smartprice.be" });
   return { to, company, status: "sent" };
 }
 
@@ -638,6 +638,10 @@ async function runWeeklyOutreachBacklog(pool) {
   }
 
   const segment = BACKLOG_SEGMENTS[index];
+  const room = await bulkRemaining();
+  if (room != null && room < segment.list.length) {
+    return { success: true, skipped: true, reason: "email_budget", needed: segment.list.length, remaining: room };
+  }
   const sent = [], failed = [];
   for (const contact of segment.list) {
     try {
@@ -676,6 +680,10 @@ async function runMobilityPartnershipOutreach(pool) {
     return { success: true, skipped: true, reason: "already_sent" };
   }
 
+  const room = await bulkRemaining();
+  if (room != null && room < MOBILITY_PARTNERSHIP_CONTACTS.length) {
+    return { success: true, skipped: true, reason: "email_budget", needed: MOBILITY_PARTNERSHIP_CONTACTS.length, remaining: room };
+  }
   const sent = [], failed = [];
   for (const contact of MOBILITY_PARTNERSHIP_CONTACTS) {
     try {

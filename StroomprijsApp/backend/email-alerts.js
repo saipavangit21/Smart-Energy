@@ -84,13 +84,15 @@ async function sendAlertEmail({ to, name, currentPrice, threshold, supplier }) {
 </div>
 </body></html>`;
 
-  await sendMail({
+  await sendMail({ category: "bulk",
     from: FROM_EMAIL,
     to,
     subject: `⚡ Price Alert: €${currentPrice.toFixed(0)}/MWh — below your €${threshold} threshold`,
     html,
   });
 }
+
+const brusselsDay = (d) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Brussels" }).format(d);
 
 async function checkAndSendAlerts(pool) {
   console.log(`[${new Date().toISOString()}] Checking price alerts...`);
@@ -115,13 +117,9 @@ async function checkAndSendAlerts(pool) {
     for (const user of users) {
       if (!user.threshold || currentPrice >= user.threshold) continue;
       if (!user.email) { console.warn(`Skipping user id=${user.id} — no email address`); continue; }
-      if (user.last_alert_sent) {
-        const lastSent = new Date(user.last_alert_sent);
-        if (lastSent > new Date(Date.now() - 60 * 60 * 1000)) {
-          console.log(`Skipping ${user.email} — already alerted this hour`);
-          continue;
-        }
-      }
+      // At most one price alert per user per Brussels day (it used to be hourly,
+      // so a long cheap stretch sent up to 24 emails per user and used up the quota).
+      if (user.last_alert_sent && brusselsDay(new Date(user.last_alert_sent)) === brusselsDay(new Date())) continue;
       try {
         await sendAlertEmail({ to: user.email, name: user.name, currentPrice, threshold: user.threshold, supplier: user.supplier });
         await pool.query(
@@ -130,6 +128,7 @@ async function checkAndSendAlerts(pool) {
         );
         console.log(`✅ Alert sent to ${user.email}`);
       } catch (err) {
+        if (err.code === "MAIL_BUDGET") { console.warn("Alert run stopped: daily bulk email budget reached"); break; }
         console.error(`❌ Failed to send to ${user.email}:`, err.message);
       }
     }
@@ -172,7 +171,7 @@ async function sendGasAlertEmail({ to, name, currentPrice, threshold }) {
 </div>
 </body></html>`;
 
-  await sendMail({
+  await sendMail({ category: "bulk",
     from: FROM_EMAIL, to,
     subject: `🔥 Gas Alert: TTF €${currentPrice.toFixed(0)}/MWh — below your €${threshold} threshold`,
     html,
@@ -207,8 +206,8 @@ async function checkAndSendGasAlerts(pool) {
       if (!emailTo) continue;
       if (user.last_alert_sent) {
         const lastSent = new Date(user.last_alert_sent);
-        // Gas is daily — don't re-alert within 6 hours
-        if (lastSent > new Date(Date.now() - 6 * 60 * 60 * 1000)) continue;
+        // Gas: at most one alert per Brussels day
+        if (brusselsDay(lastSent) === brusselsDay(new Date())) continue;
       }
       try {
         await sendGasAlertEmail({ to: emailTo, name: user.name, currentPrice, threshold: user.threshold });
@@ -218,6 +217,7 @@ async function checkAndSendGasAlerts(pool) {
         );
         console.log(`✅ Gas alert sent to ${emailTo}`);
       } catch (err) {
+        if (err.code === "MAIL_BUDGET") { console.warn("Gas alert run stopped: daily bulk email budget reached"); break; }
         console.error(`❌ Gas alert failed for ${emailTo}:`, err.message);
       }
     }
@@ -507,7 +507,7 @@ async function sendWeeklyDigest(pool, force = false, segment = null) {
         : `${APP_URL}/api/user/unsubscribe-digest?email=${Buffer.from(user.email).toString("base64")}`;
 
       try {
-        await sendMail({
+        await sendMail({ category: "bulk",
           from: "SmartPrice.be <info@smartprice.be>",
           to: user.email,
           subject: `⚡ SmartPrice Wekelijks — Belgische stroomprijzen (${weekLabel})`,
@@ -642,6 +642,7 @@ async function sendWeeklyDigest(pool, force = false, segment = null) {
         // Small delay between sends to avoid rate limiting
         await new Promise(r => setTimeout(r, 200));
       } catch (e) {
+        if (e.code === "MAIL_BUDGET") { console.warn(`[weekly-digest] Daily bulk email budget reached after ${sent}/${users.length}; stopping`); break; }
         console.error(`[weekly-digest] Failed to send to ${user.email}:`, e.message);
       }
     }

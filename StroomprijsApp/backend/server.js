@@ -3,7 +3,7 @@ const cookieParser = require("cookie-parser");
 const cors      = require("cors");
 const NodeCache = require("node-cache");
 const axios     = require("axios");
-const { sendMail } = require("./mailer");
+const { sendMail, mailCountsToday } = require("./mailer");
 require("dotenv").config();
 
 const required = ["JWT_SECRET", "JWT_REFRESH_SECRET", "DATABASE_URL"];
@@ -964,6 +964,19 @@ app.post("/api/admin/unsubscribe-user", async (req, res) => {
     );
     if (rows.length === 0) return res.status(404).json({ success: false, error: "User not found" });
     res.json({ success: true, message: `${rows[0].email} unsubscribed from all email communication` });
+  } catch (e) {
+    res.status(500).json({ success: false, error: e.message });
+  }
+});
+
+// GET /api/admin/mail-usage — emails sent today (UTC) by category, and the limits
+app.get("/api/admin/mail-usage", async (req, res) => {
+  const secret = req.headers["x-admin-secret"];
+  if (!process.env.ADMIN_SECRET || secret !== process.env.ADMIN_SECRET) {
+    return res.status(401).json({ success: false, error: "Unauthorized" });
+  }
+  try {
+    res.json({ success: true, ...(await mailCountsToday()) });
   } catch (e) {
     res.status(500).json({ success: false, error: e.message });
   }
