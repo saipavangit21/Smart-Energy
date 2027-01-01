@@ -4,6 +4,7 @@ import App from './App.jsx'
 import { AuthProvider }     from './context/AuthContext.jsx'
 import { LanguageProvider } from './context/LanguageContext.jsx'
 import { ThemeProvider }    from './context/ThemeContext.jsx'
+import NewYearBanner      from './components/NewYearBanner.jsx'
 
 // Anonymous "where did this visit come from" ping — once per browser session.
 // Sends only the referrer (backend keeps just its hostname), UTM labels and
@@ -23,6 +24,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <ThemeProvider>
       <LanguageProvider>
+        <NewYearBanner />
         <AuthProvider>
           <App />
         </AuthProvider>
